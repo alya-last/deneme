@@ -310,7 +310,7 @@ export default function Overlays() {
         <>
           <div className="ov">
             <button className="scrim" onClick={v.close} aria-label="Kapat" />
-            <div className="dr left" role="dialog" aria-label="Menü">
+            <div className="dr left mn" role="dialog" aria-label="Menü">
               <div className="drh">
                 <img src="/img/logod.png" alt="Roberto Bravo" className="ml" />
                 <button className="ib" onClick={v.close} aria-label="Kapat">
@@ -322,8 +322,9 @@ export default function Overlays() {
               <div className="drb menu">
                 {v.lvRoot && (
                   <>
-                    <button className="red" onClick={v.goSale}>
-                      {"Yılbaşı Işıltısı"}
+                    <button className="mseason" onClick={v.goSale}>
+                      <small>10–31 Aralık</small>
+                      {"Yılbaşı ayrıcalığı"}
                     </button>
                     <button onClick={v.lvCol}>
                       {"Koleksiyonlar"}
@@ -349,7 +350,7 @@ export default function Overlays() {
                     <a href="https://935byrobertobravo.com" target="_blank" rel="noopener">
                       {"Gümüş"}
                     </a>
-                    <div className="msm">
+                    <div className="mserv">
                       <button onClick={v.oWish}>
                         {"Favorilerim"}
                       </button>
@@ -363,6 +364,9 @@ export default function Overlays() {
                         {"Yüzük ölçüsü"}
                       </button>
                     </div>
+                    <a className="mwa" href="https://wa.me/905302645815" target="_blank" rel="noopener">
+                      {"WhatsApp danışman"}
+                    </a>
                   </>
                 )}
                 {v.lvIsCol && (

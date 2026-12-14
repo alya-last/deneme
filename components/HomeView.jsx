@@ -12,22 +12,10 @@ export default function HomeView() {
         <img className="d" src="/img/camp_d.jpg" alt="Tüm koleksiyonlarda %50 indirim" />
         <img className="m" src="/img/camp_m.jpg" alt="Tüm koleksiyonlarda %50 indirim" />
       </button>
-      <section className="deal50">
-        <button className="num" onClick={v.goSale} aria-label="Yüzde 50 indirimli ürünler">
-          {"%50"}
-        </button>
-        <div>
-          <h2>
-            {"Tüm koleksiyonlarda indirim"}
-          </h2>
-          <p>
-            {"10–31 Aralık 2026 · "}
-            {v.left}
-          </p>
-          <button className="btn solid" onClick={v.goSale}>
-            {"İndirimli ürünler"}
-          </button>
-        </div>
+      <section className="season">
+        <h2>Yılbaşı ayrıcalığı</h2>
+        <p>10–31 Aralık 2026 · {v.left}</p>
+        <button className="btn" onClick={v.goSale}>Seçkiyi keşfedin</button>
       </section>
       <section className="sec">
         <div className="sh">

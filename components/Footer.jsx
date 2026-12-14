@@ -273,9 +273,6 @@ export default function Footer() {
           <a href="https://www.robertobravo.com/web-push/preferences" target="_blank" rel="noopener">
             {"Bildirim tercihleri"}
           </a>
-          <button onClick={v.toTop}>
-            {"Yukarı çık"}
-          </button>
         </div>
       </footer>
     </>
