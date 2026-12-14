@@ -4,30 +4,79 @@ import { useEffect, useState } from 'react';
 import Timeline from '@/components/Timeline';
 import { useShop } from '@/components/ShopProvider';
 import { MONEY } from '@/lib/data';
+import { STORES } from '@/lib/stores';
 
-const SAMPLE = { ad: 'Deniz Örnek', tel: '0500 000 00 00', eposta: 'deniz@example.com', il: 'İstanbul', adres: 'Örnek Mahallesi, Deneme Sokak No: 1' };
-const EMPTY = { ad: '', tel: '', eposta: '', il: '', adres: '' };
+const IL = 'Adana,Adıyaman,Afyonkarahisar,Ağrı,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Aydın,Balıkesir,Bartın,Batman,Bayburt,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Çanakkale,Çankırı,Çorum,Denizli,Diyarbakır,Düzce,Edirne,Elazığ,Erzincan,Erzurum,Eskişehir,Gaziantep,Giresun,Gümüşhane,Hakkâri,Hatay,Iğdır,Isparta,İstanbul,İzmir,Kahramanmaraş,Karabük,Karaman,Kars,Kastamonu,Kayseri,Kilis,Kırıkkale,Kırklareli,Kırşehir,Kocaeli,Konya,Kütahya,Malatya,Manisa,Mardin,Mersin,Muğla,Muş,Nevşehir,Niğde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,Şanlıurfa,Şırnak,Tekirdağ,Tokat,Trabzon,Tunceli,Uşak,Van,Yalova,Yozgat,Zonguldak'.split(',');
+
+const EMPTY = {
+  ad: '', soyad: '', tel: '', eposta: '',
+  il: '', ilce: '', mahalle: '', adres: '', posta: '', magaza: '',
+  baskasi: false, aliciAd: '', aliciTel: '',
+  fatura: 'bireysel', faturaAyni: true, faturaAdres: '', unvan: '', vergiDairesi: '', vergiNo: '', not: '',
+};
+const SAMPLE = { ...EMPTY, ad: 'Deniz', soyad: 'Örnek', tel: '0500 000 00 00', eposta: 'deniz@example.com', il: 'İstanbul', ilce: 'Şişli', mahalle: 'Örnek Mahallesi', adres: 'Deneme Sokak No: 1 Daire: 2', magaza: STORES[0].name };
 const STAGES = ['Teslimat', 'Ödeme', 'Onay'];
 
-function check(form, pickup) {
-  const errors = {};
-  if (form.ad.trim().split(/\s+/).length < 2) errors.ad = 'Ad ve soyad yazın';
-  if (form.tel.replace(/\D/g, '').length < 10) errors.tel = 'En az 10 rakam gerekli';
-  if (!/^\S+@\S+\.\S+$/.test(form.eposta)) errors.eposta = 'Geçerli bir e-posta yazın';
-  if (!form.il.trim()) errors.il = 'İl yazın';
-  if (!pickup && form.adres.trim().length < 10) errors.adres = 'Adresi biraz daha açık yazın';
-  return errors;
+const digits = t => t.replace(/\D/g, '');
+
+function check(f, pickup) {
+  const e = {};
+  const need = (k, min, msg) => { if (f[k].trim().length < min) e[k] = msg; };
+  need('ad', 2, 'Adınızı yazın');
+  need('soyad', 2, 'Soyadınızı yazın');
+  if (digits(f.tel).length < 10) e.tel = 'En az 10 rakam gerekli';
+  if (!/^\S+@\S+\.\S+$/.test(f.eposta)) e.eposta = 'Geçerli bir e-posta yazın';
+  if (pickup) need('magaza', 1, 'Mağaza seçin');
+  if (f.baskasi) {
+    need('aliciAd', 5, 'Alıcının adını ve soyadını yazın');
+    if (digits(f.aliciTel).length < 10) e.aliciTel = 'En az 10 rakam gerekli';
+  }
+  // adres: teslimat ya da fatura için gerekir
+  need('il', 1, 'İl seçin');
+  need('ilce', 2, 'İlçe yazın');
+  need('mahalle', 2, 'Mahalle yazın');
+  need('adres', 8, 'Cadde, sokak ve kapı numarasını yazın');
+  if (f.posta && digits(f.posta).length !== 5) e.posta = 'Posta kodu 5 rakamdır';
+  if (!pickup && !f.faturaAyni) need('faturaAdres', 15, 'Fatura adresini açık yazın');
+  if (f.fatura === 'kurumsal') {
+    need('unvan', 3, 'Firma unvanını yazın');
+    need('vergiDairesi', 2, 'Vergi dairesini yazın');
+    if (digits(f.vergiNo).length !== 10) e.vergiNo = 'Vergi numarası 10 rakamdır';
+  }
+  return e;
 }
 
-function Field({ label, name, form, errors, set, wide, area, type = 'text' }) {
+function Field({ label, name, form, errors, set, wide, area, type = 'text', auto = 'off', mode, max }) {
   const Tag = area ? 'textarea' : 'input';
   return (
     <label className={'od-field' + (wide ? ' wide' : '') + (errors[name] ? ' bad' : '')}>
-      <Tag type={area ? undefined : type} rows={area ? 3 : undefined} value={form[name]} placeholder=" " autoComplete="off"
+      <Tag type={area ? undefined : type} rows={area ? 3 : undefined} value={form[name]} placeholder=" " autoComplete={auto} inputMode={mode} maxLength={max}
         aria-invalid={!!errors[name]} onChange={e => set(name, e.target.value)} />
       <span>{label}</span>
       {errors[name] && <em>{errors[name]}</em>}
     </label>
+  );
+}
+
+function Select({ label, name, form, errors, set, wide, options }) {
+  return (
+    <label className={'od-field od-select' + (wide ? ' wide' : '') + (errors[name] ? ' bad' : '')}>
+      <select value={form[name]} aria-invalid={!!errors[name]} onChange={e => set(name, e.target.value)}>
+        <option value="">Seçin</option>
+        {options.map(o => <option key={o} value={o}>{o}</option>)}
+      </select>
+      <span>{label}</span>
+      {errors[name] && <em>{errors[name]}</em>}
+    </label>
+  );
+}
+
+function Check({ on, toggle, children }) {
+  return (
+    <button type="button" className="chk" onClick={toggle} aria-pressed={on}>
+      <span>{on ? '✓' : ''}</span>
+      {children}
+    </button>
   );
 }
 
@@ -37,6 +86,7 @@ export default function CheckoutView() {
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [months, setMonths] = useState(1);
+  const [news, setNews] = useState(false);
   const step = v.step2 ? 1 : v.step3 ? 2 : 0;
   const pickup = v.shipName === 'Mağazadan teslim';
 
@@ -50,7 +100,9 @@ export default function CheckoutView() {
     e.preventDefault();
     const found = check(form, pickup);
     setErrors(found);
-    if (!Object.keys(found).length) v.st2();
+    const first = Object.keys(found)[0];
+    if (!first) v.st2();
+    else requestAnimationFrame(() => document.querySelector('.od-field.bad')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
   };
   const back = i => { if (i < step) [v.st1, v.st2][i](); };
   const fieldProps = { form, errors, set };
@@ -100,12 +152,56 @@ export default function CheckoutView() {
                   </button>
                 ))}
               </div>
+              <h3 className="od-h">İletişim bilgileri</h3>
               <div className="od-fields">
-                <Field label="Ad soyad" name="ad" wide {...fieldProps} />
-                <Field label="Telefon" name="tel" type="tel" {...fieldProps} />
-                <Field label="E-posta" name="eposta" type="email" {...fieldProps} />
-                <Field label="İl" name="il" wide {...fieldProps} />
-                {!pickup && <Field label="Teslimat adresi" name="adres" wide area {...fieldProps} />}
+                <Field label="Ad" name="ad" auto="given-name" {...fieldProps} />
+                <Field label="Soyad" name="soyad" auto="family-name" {...fieldProps} />
+                <Field label="Cep telefonu" name="tel" type="tel" auto="tel" max={20} {...fieldProps} />
+                <Field label="E-posta" name="eposta" type="email" auto="email" {...fieldProps} />
+              </div>
+
+              <h3 className="od-h">{pickup ? 'Teslim mağazası ve fatura adresi' : 'Teslimat adresi'}</h3>
+              <div className="od-fields">
+                {pickup && <Select label="Teslim alacağınız mağaza" name="magaza" wide options={STORES.filter(x => x.own).map(x => x.name)} {...fieldProps} />}
+                <Select label="İl" name="il" options={IL} {...fieldProps} />
+                <Field label="İlçe" name="ilce" auto="address-level2" {...fieldProps} />
+                <Field label="Mahalle" name="mahalle" auto="address-level3" {...fieldProps} />
+                <Field label="Posta kodu (isteğe bağlı)" name="posta" auto="postal-code" mode="numeric" max={5} {...fieldProps} />
+                <Field label="Cadde, sokak, bina ve daire no" name="adres" auto="street-address" wide area {...fieldProps} />
+              </div>
+              <Check on={form.baskasi} toggle={() => set('baskasi', !form.baskasi)}>Teslim alacak kişi farklı</Check>
+              {form.baskasi && (
+                <div className="od-fields">
+                  <Field label="Alıcının adı soyadı" name="aliciAd" {...fieldProps} />
+                  <Field label="Alıcının telefonu" name="aliciTel" type="tel" max={20} {...fieldProps} />
+                </div>
+              )}
+
+              <h3 className="od-h">Fatura bilgileri</h3>
+              <div className="od-cards two">
+                {[['bireysel', 'Bireysel'], ['kurumsal', 'Kurumsal']].map(([k, t]) => (
+                  <button type="button" key={k} className="od-card" onClick={() => set('fatura', k)} aria-pressed={form.fatura === k}><b>{t}</b></button>
+                ))}
+              </div>
+              {form.fatura === 'kurumsal' && (
+                <div className="od-fields">
+                  <Field label="Firma unvanı" name="unvan" auto="organization" wide {...fieldProps} />
+                  <Field label="Vergi dairesi" name="vergiDairesi" {...fieldProps} />
+                  <Field label="Vergi numarası" name="vergiNo" mode="numeric" max={10} {...fieldProps} />
+                </div>
+              )}
+              {!pickup && (
+                <>
+                  <Check on={form.faturaAyni} toggle={() => set('faturaAyni', !form.faturaAyni)}>Fatura adresi teslimat adresiyle aynı</Check>
+                  {!form.faturaAyni && (
+                    <div className="od-fields">
+                      <Field label="Fatura adresi (il ve ilçe dahil)" name="faturaAdres" wide area {...fieldProps} />
+                    </div>
+                  )}
+                </>
+              )}
+              <div className="od-fields">
+                <Field label="Sipariş notu (isteğe bağlı)" name="not" wide area max={200} {...fieldProps} />
               </div>
               <button className="btn solid od-next">Ödemeye devam</button>
             </form>
@@ -114,6 +210,7 @@ export default function CheckoutView() {
           {step === 1 && (
             <>
               <h2>Ödeme tercihiniz</h2>
+              <p className="od-kart">Tüm banka ve kredi kartları geçerlidir.</p>
               <div className="od-cards">
                 {v.pays.map((o, i) => (
                   <button key={o.t} className="od-card" onClick={o.pick} aria-pressed={o.on}>
@@ -125,7 +222,7 @@ export default function CheckoutView() {
               <div className="od-plastic" aria-hidden="true">
                 <span>{v.payName}</span>
                 <b>•••• •••• •••• ••••</b>
-                <small>{form.ad || 'Ad Soyad'}</small>
+                <small>{(form.ad + ' ' + form.soyad).trim() || 'Ad Soyad'}</small>
               </div>
               {v.payName === 'Kredi kartı' && (
                 <div className="od-cards">
@@ -147,8 +244,27 @@ export default function CheckoutView() {
               <h2>Siparişinizin özeti</h2>
               <dl className="od-review">
                 <div>
+                  <dt>İletişim</dt>
+                  <dd>{form.ad} {form.soyad}<br />{form.tel}<br />{form.eposta}</dd>
+                  <button className="link" onClick={v.st1}>Değiştir</button>
+                </div>
+                <div>
                   <dt>Teslimat</dt>
-                  <dd>{v.shipName}<br />{form.ad} · {form.tel}<br />{pickup ? form.il : form.adres + ', ' + form.il}</dd>
+                  <dd>
+                    {v.shipName}<br />
+                    {pickup ? form.magaza : `${form.mahalle}, ${form.adres}, ${form.ilce} / ${form.il} ${form.posta}`}
+                    {form.baskasi && <><br />Teslim alacak: {form.aliciAd} · {form.aliciTel}</>}
+                    {form.not && <><br />Not: {form.not}</>}
+                  </dd>
+                  <button className="link" onClick={v.st1}>Değiştir</button>
+                </div>
+                <div>
+                  <dt>Fatura</dt>
+                  <dd>
+                    {form.fatura === 'kurumsal' ? <>{form.unvan}<br />{form.vergiDairesi} · {form.vergiNo}</> : <>Bireysel · {form.ad} {form.soyad}</>}
+                    <br />
+                    {pickup ? `${form.mahalle}, ${form.adres}, ${form.ilce} / ${form.il}` : form.faturaAyni ? 'Teslimat adresiyle aynı' : form.faturaAdres}
+                  </dd>
                   <button className="link" onClick={v.st1}>Değiştir</button>
                 </div>
                 <div>
@@ -169,7 +285,11 @@ export default function CheckoutView() {
                 <span>{v.agreeMark}</span>
                 Ön bilgilendirme ve mesafeli satış sözleşmesini okudum
               </button>
-              <a className="link" href="https://www.robertobravo.com/sozlesmeler/mesafeli-satis-sozlesmesi" target="_blank" rel="noopener">Sözleşmeyi açın</a>
+              <Check on={news} toggle={() => setNews(!news)}>Kampanya ve yeniliklerden e-posta ve SMS ile haberdar olmak istiyorum (isteğe bağlı)</Check>
+              <div className="od-legal">
+                <a className="link" href="https://www.robertobravo.com/sozlesmeler/mesafeli-satis-sozlesmesi" target="_blank" rel="noopener">Sözleşmeyi açın</a>
+                <a className="link" href="https://www.robertobravo.com/gizlilik-ve-kvkk" target="_blank" rel="noopener">KVKK aydınlatma metni</a>
+              </div>
               <button className={v.payCls + ' od-next'} onClick={v.place}>Siparişi onayla (demo)</button>
             </>
           )}

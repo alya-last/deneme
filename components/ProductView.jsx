@@ -242,6 +242,7 @@ export default function ProductView() {
                       </div>
                     ))}
                   </div>
+                  <p className="inst-n">Tüm banka ve kredi kartları geçerlidir.</p>
                   <p className="inst-n">Örnek hesap; vade farkı bankaya göre değişir.</p>
                 </div>
               )}
