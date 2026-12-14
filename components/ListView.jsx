@@ -8,38 +8,37 @@ export default function ListView() {
   const v = useShop();
   return (
     <>
-      <div className="plh">
-        <h1>
-          {v.plpTitle}
-        </h1>
-        <p>
-          {v.plpSub}
-        </p>
-      </div>
-      <div className="tools">
-        <div className="chips">
-          {(v.filters || []).map((f, fIndex) => (
-            <Fragment key={fIndex}>
-              <button onClick={f?.pick} aria-pressed={f?.on}>
-                {f?.t}
-              </button>
-            </Fragment>
-          ))}
+      <div className="vitrin">
+        <div className="vitrin-head">
+          <span className="eyb">{v.plpSub || 'El işçiliği mücevher'}</span>
+          <h1>{v.plpTitle}</h1>
+          <span className="vitrin-line" aria-hidden="true">◆</span>
         </div>
-        <div className="chips">
-          {(v.sorts || []).map((f, fIndex) => (
-            <Fragment key={fIndex}>
-              <button onClick={f?.pick} aria-pressed={f?.on}>
-                {f?.t}
-              </button>
-            </Fragment>
+        <nav className="arches" aria-label="Kategoriler">
+          {(v.filters || []).map((f, i) => (
+            <button key={f.t} className="arch" onClick={f.pick} aria-pressed={f.on} style={{ '--i': i }}>
+              <span className="arch-frame">
+                <img src={f.img} alt="" />
+              </span>
+              <span className="arch-name">
+                {f.t}
+                <sup>{f.count}</sup>
+              </span>
+            </button>
           ))}
+        </nav>
+        <div className="vitrin-bar">
+          <p aria-live="polite">{v.plpCount}</p>
+          <div className="sorter" role="group" aria-label="Sıralama">
+            {(v.sorts || []).map(f => (
+              <button key={f.t} onClick={f.pick} aria-pressed={f.on}>
+                {f.t}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
       <section className="sec tight">
-        <p className="small center">
-          {v.plpCount}
-        </p>
         <div className="grid">
           {(v.list || []).map((p, pIndex) => (
             <Fragment key={pIndex}>

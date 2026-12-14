@@ -190,3 +190,31 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 .gal{grid-template-columns:minmax(0,1fr)}.media{grid-template-columns:1.25fr 1fr}.media>img{height:auto}
 @media(max-width:900px){.media{grid-template-columns:1fr}}
 
+
+/* Kategori vitrini */
+.vitrin{max-width:1360px;margin:0 auto;padding:56px 24px 0}
+.vitrin-head{text-align:center}
+.vitrin-head h1{font-size:clamp(40px,5.6vw,76px)}
+.vitrin-line{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px;font-size:8px;color:#b8935a}
+.vitrin-line::before,.vitrin-line::after{content:'';width:64px;height:1px;background:linear-gradient(90deg,transparent,#b8935a)}
+.vitrin-line::after{transform:scaleX(-1)}
+.arches{display:flex;gap:22px;overflow-x:auto;padding:36px 4px 30px;scrollbar-width:none;justify-content:safe center}
+.arch{flex:0 0 128px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;animation:arch-in .6s ease both;animation-delay:calc(var(--i) * 70ms)}
+.arch-frame{width:100%;aspect-ratio:3/4;border-radius:999px 999px 4px 4px;background:var(--cream);border:1px solid var(--line);outline:1px solid transparent;outline-offset:5px;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:transform .4s,outline-color .4s,background .4s}
+.arch-frame img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;padding:12% 10%;transition:transform .5s}
+.arch:hover .arch-frame{transform:translateY(-6px)}
+.arch:hover img{transform:scale(1.12) rotate(-3deg)}
+.arch[aria-pressed="true"] .arch-frame{outline-color:#b8935a;background:#f3ebdd}
+.arch-name{font-family:var(--serif);font-size:19px;line-height:1.2}
+.arch-name sup{font-family:Manrope,sans-serif;font-size:10px;color:var(--mut);margin-left:4px}
+.arch[aria-pressed="true"] .arch-name{font-style:italic}
+.vitrin-bar{display:flex;justify-content:space-between;align-items:center;gap:8px 24px;flex-wrap:wrap;border-block:1px solid var(--line);padding:6px 0;font-size:12px}
+.vitrin-bar p{color:var(--mut)}
+.sorter{display:flex;gap:26px}
+.sorter button{min-height:42px;position:relative;color:var(--mut)}
+.sorter button::after{content:'';position:absolute;left:0;right:0;bottom:8px;height:1px;background:var(--ink);transform:scaleX(0);transition:transform .35s}
+.sorter button[aria-pressed="true"]{color:var(--ink)}
+.sorter button[aria-pressed="true"]::after{transform:scaleX(1)}
+@keyframes arch-in{from{opacity:0;translate:0 16px}}
+@media(max-width:700px){.vitrin{padding:36px 14px 0}.arches{gap:14px;padding:26px 6px 22px}.arch{flex-basis:88px}.arch-name{font-size:17px}.sorter{gap:18px}}
+@media(prefers-reduced-motion:reduce){.arch{animation:none}.arch-frame,.arch-frame img{transition:none}}
