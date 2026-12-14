@@ -531,10 +531,11 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 .h-mar,.h-serv{grid-template-columns:1fr}.h-mar-img{height:340px}.h-mar-t{padding:36px 22px}
 .h-serv{padding:44px 20px;gap:28px}.h-serv dl{gap:0 16px}
 }
-.fpay{display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 20px;border-top:1px solid #3a3637;text-align:center}
-.fpay>b{font-family:var(--serif);font-weight:500;font-size:19px}
-.fpay ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.fpay li{min-width:96px;padding:9px 14px;background:#fff;color:#231f20;border-radius:3px;font-size:13px;font-weight:600}
+.fpay{display:flex;flex-direction:column;align-items:center;gap:16px;padding:30px 16px;border-top:1px solid #3a3637;text-align:center}
+.fpay>b{display:flex;align-items:center;gap:10px;font-weight:500;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#fff}.fpay>b svg{width:15px;height:15px}
+.fpay ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:520px}
+.fpay li{display:flex;align-items:center;justify-content:center;width:72px;height:44px;background:#fff;border-radius:6px;padding:7px 9px;color:#231f20;font-size:11px;font-weight:600;line-height:1.15}
+.fpay li img{max-width:100%;max-height:100%;object-fit:contain}
 .fpay small{font-size:11px;color:#939597}.fetbis{font-size:12px;border-bottom:1px solid currentColor}
 .flegal{display:flex;flex-direction:column;gap:4px;margin:0;padding:0 20px 24px;text-align:center;font-size:11px;color:#939597}
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useShop } from '@/components/ShopProvider';
+import PayLogo from '@/components/PayLogo';
 import { COMPANY, ETBIS_URL, PAYMENTS } from '@/lib/legal';
 
 export default function Footer() {
@@ -266,9 +267,12 @@ export default function Footer() {
         </div>
         {' '}
         <div className="fpay">
-          <b>Güvenli ödeme</b>
+          <b>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3" /></svg>
+            <span>Güvenli ödeme</span>
+          </b>
           <ul aria-label="Ödeme yöntemleri">
-            {PAYMENTS.map(p => <li key={p}>{p}</li>)}
+            {PAYMENTS.map(p => <li key={p}><PayLogo name={p} /></li>)}
           </ul>
           <small>Kart bilgisi bu sitede tutulmaz. Prototip sürümünde ödeme alınmaz.</small>
           {ETBIS_URL && <a className="fetbis" href={ETBIS_URL} target="_blank" rel="noopener">ETBİS’e kayıtlıdır</a>}
