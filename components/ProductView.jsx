@@ -2,6 +2,7 @@
 
 import { Fragment } from 'react';
 import StoneDetails from '@/components/StoneDetails';
+import Countdown from '@/components/Countdown';
 import StoreFinder from '@/components/StoreFinder';
 import { useShop } from '@/components/ShopProvider';
 import { css } from '@/lib/css';
@@ -113,16 +114,22 @@ export default function ProductView() {
                     {v.cur?.save}
                   </em>
                 </div>
+                <Countdown />
                 <div className="df">
                   <span>
                     {"10–31 Aralık 2026"}
                   </span>
-                  <span>
-                    {v.left}
-                  </span>
                   <button className="link" onClick={v.tRef}>
                     {"İndirim bilgisi"}
                   </button>
+                </div>
+              </div>
+              <div className="gift">
+                <img src="/img/ayna.jpg" alt="Led makyaj aynası" width="100" height="100" />
+                <div>
+                  <small>Hediye kampanyası · İkramımız</small>
+                  <b>Özel Ayna Hediye</b>
+                  <p>Tüm alışverişlerinizde ışıltınızı tamamlayacak led makyaj aynası hediye.</p>
                 </div>
               </div>
               {v.ref && (
