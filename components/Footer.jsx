@@ -2,6 +2,7 @@
 
 import { useShop } from '@/components/ShopProvider';
 import PayLogo from '@/components/PayLogo';
+import { PHOTOS } from '@/lib/stones';
 import { COMPANY, ETBIS_URL, PAYMENTS } from '@/lib/legal';
 
 export default function Footer() {
@@ -277,6 +278,14 @@ export default function Footer() {
           <small>Kart bilgisi bu sitede tutulmaz. Prototip sürümünde ödeme alınmaz.</small>
           {ETBIS_URL && <a className="fetbis" href={ETBIS_URL} target="_blank" rel="noopener">ETBİS’e kayıtlıdır</a>}
         </div>
+        <details className="fcredit">
+          <summary>Görsel kaynakları</summary>
+          <ul>
+            {Object.entries(PHOTOS).map(([name, p]) => (
+              <li key={name}><a href={p.page} target="_blank" rel="noopener"><span>{name}</span>: {p.author}, {p.license}</a></li>
+            ))}
+          </ul>
+        </details>
         <p className="flegal">
           <span>{COMPANY.name}</span>
           <span>{COMPANY.address}</span>

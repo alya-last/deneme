@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 import StoneDetails from '@/components/StoneDetails';
 import Countdown from '@/components/Countdown';
 import StoreFinder from '@/components/StoreFinder';
+import MirrorGift from '@/components/MirrorGift';
 import { useShop } from '@/components/ShopProvider';
 import { css } from '@/lib/css';
 
@@ -222,14 +223,7 @@ export default function ProductView() {
                   {"Hemen al"}
                 </button>
               </div>
-              <div className="gift">
-                <img src="/img/ayna.jpg" alt="Led makyaj aynası" width="100" height="100" />
-                <div>
-                  <small>Size armağanımız</small>
-                  <b>Özel Ayna Hediye</b>
-                  <p>Tüm alışverişlerinizde ışıltınızı tamamlayacak led makyaj aynası hediye.</p>
-                </div>
-              </div>
+              <MirrorGift />
               {v.plans.length > 0 && (
                 <div className="inst">
                   <p className="inst-t">Taksit seçenekleri</p>

@@ -545,3 +545,19 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 .mn .menu>.mseason{font-style:normal}.mn .mserv button{text-transform:uppercase;letter-spacing:.08em}
 .mn .menu>a.mwa{font-size:11px;letter-spacing:.2em}
 .mega.cols b,.mcol b,.mt h3{text-transform:uppercase;letter-spacing:.08em}.mega.cols b{font-size:13px}.mcol b{font-size:14px}
+
+/* Hediye ayna: tıklanınca video */
+.pdp .gift{width:100%;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;cursor:pointer}
+.gift>span{display:block}.gift .gift-img{position:relative;flex:none}.gift .gift-img img{display:block}
+.gift-img i{position:absolute;inset:0;margin:auto;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#231f20;display:flex;align-items:center;justify-content:center}.gift-img i svg{width:14px;height:14px}
+.gift .gift-p{display:block;font-size:12px;color:var(--mut);line-height:1.45}
+.gift-go{display:inline-block;margin-top:6px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid currentColor}
+.vmod{position:fixed;inset:0;z-index:10000;background:rgba(20,17,18,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+.vmod-box{width:min(380px,100%,calc((100dvh - 150px) * 9 / 16 + 24px));background:#fff;padding:0 12px 12px}
+.vmod-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.vmod-head b{font-family:var(--serif);font-weight:500;font-size:18px;color:var(--navy)}
+.vmod-head button{width:44px;height:44px;border:0;background:none;font-size:18px;color:#231f20;cursor:pointer;margin-right:-10px}
+.vmod iframe{display:block;width:100%;aspect-ratio:9/16;border:0;background:#000}
+.vmod p{margin:10px 0 0;font-size:11px;color:var(--mut);text-align:center}
+
+.fcredit{text-align:center;font-size:11px;color:#939597;padding:0 20px 14px}.fcredit summary{cursor:pointer;list-style:none;display:inline-block;padding:8px}.fcredit summary::-webkit-details-marker{display:none}
+.fcredit ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.fcredit a{color:inherit;overflow-wrap:anywhere}

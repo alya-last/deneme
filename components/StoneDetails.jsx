@@ -25,17 +25,7 @@ export default function StoneDetails({ product }) {
               </article>
             ))}
           </div>
-          {info.stones.some(([name]) => PHOTOS[name]) && (
-            <p className="stone-credit">
-              Fotoğraflar temsilidir, parçadaki taşın kendisi değildir. Wikimedia Commons:{' '}
-              {[...new Set(info.stones.map(([name]) => name))].filter(name => PHOTOS[name]).map(name => (
-                <a key={name} href={PHOTOS[name].page} target="_blank" rel="noopener">
-                  {name}: {PHOTOS[name].author}, {PHOTOS[name].license}
-                </a>
-              ))}
-            </p>
-          )}
-          <p className="small">Değerler markanın ürün bilgisine dayanır ve yaklaşıktır. Sertifika için danışmanınıza başvurun.</p>
+          {info.stones.some(([name]) => PHOTOS[name]) && <p className="small">Taş fotoğrafları temsilidir.</p>}
         </>
       ) : (
         <p>Bu parçanın taş ve ayar bilgisi henüz yayımlanmadı. Danışmanınızdan isteyebilirsiniz.</p>
