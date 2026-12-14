@@ -21,7 +21,7 @@ export default function Snow() {
     const make = y => ({
       x: Math.random() * w, y: y ?? Math.random() * h,
       r: 1 + Math.random() * 2.4, v: 14 + Math.random() * 26, p: Math.random() * 6.28,
-      c: Math.random() < 0.45 ? '0,118,187' : '143,187,225',
+      c: Math.random() < 0.45 ? '147,149,151' : '187,189,192',
       a: 0.35 + Math.random() * 0.45,
     });
     const size = () => {
