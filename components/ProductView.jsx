@@ -112,8 +112,7 @@ export default function ProductView() {
                     {v.cur?.price}
                   </strong>
                   <em>
-                    {"Yılbaşı ayrıcalığınız "}
-                    {v.cur?.save}
+                    {"Yılbaşı ayrıcalığı uygulandı"}
                   </em>
                 </div>
                 <Countdown />
