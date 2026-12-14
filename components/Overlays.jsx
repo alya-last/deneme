@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment } from 'react';
+import StoreFinder from '@/components/StoreFinder';
 import { useShop } from '@/components/ShopProvider';
 import { css } from '@/lib/css';
 
@@ -639,15 +640,7 @@ export default function Overlays() {
                 </button>
               </div>
               <div className="drb">
-                <b>
-                  {"Roberto Bravo · İstanbul"}
-                </b>
-                <span>
-                  {"Camii Kebir Mah. Taşkızak Tersanesi Cad. No: 47/53"}
-                </span>
-                <a className="btn ghost" href="https://www.robertobravo.com/magazalar" target="_blank" rel="noopener">
-                  {"Tüm mağazalar"}
-                </a>
+                <StoreFinder />
                 <button className="btn solid" onClick={v.oBook}>
                   {"Randevu alın"}
                 </button>

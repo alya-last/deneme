@@ -316,3 +316,22 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 .od-qty button{width:26px;height:26px;border:1px solid #d4d4d8;text-align:center}
 @media(max-width:900px){.filter-panel{grid-template-columns:1fr}}
 @media(max-width:600px){.bag-item{grid-template-columns:86px minmax(0,1fr);gap:14px}.bag-price{grid-column:2;text-align:left}.bag-note{grid-template-columns:1fr}}
+
+/* Taş bilgisi ve mağazalar */
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;border-top:1px solid var(--line);align-items:start}
+.detail h2{font-size:34px;margin-bottom:16px}
+.stone-metal{margin:0 0 18px}.stone-metal>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.stone-metal dt{color:var(--mut)}.stone-metal dd{margin:0;text-align:right}
+.stone-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stone-grid article{background:var(--cream);padding:18px 16px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}
+.stone-grid i{width:12px;height:12px;rotate:45deg;background:#b8935a;margin-bottom:6px}
+.stone-grid strong{font-family:var(--serif);font-size:30px;font-weight:500}.stone-grid strong small{font-size:14px}
+.stone-grid span{font-size:11px;color:var(--mut)}
+.stores{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.store-cities{display:flex;gap:6px;flex-wrap:wrap}.store-cities button{min-height:36px;padding:0 16px;border:1px solid #d4d4d8;font-size:12px}.store-cities button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.stores ul{list-style:none;margin:0;padding:0;width:100%;max-height:420px;overflow-y:auto;border-block:1px solid var(--line)}
+.stores li{padding:14px 2px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.store-kind{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8a6a35}
+.stores li b{font-family:var(--serif);font-size:20px;font-weight:500}.stores li p{color:var(--mut);font-size:12px}
+.stores li div{display:flex;flex-wrap:wrap;gap:4px 18px}.stores li div a{font-size:12px;text-decoration:underline;text-underline-offset:4px;min-height:32px;display:flex;align-items:center}
+.drb .stores ul{max-height:none}
+@media(max-width:900px){.detail{grid-template-columns:minmax(0,1fr);gap:36px}}

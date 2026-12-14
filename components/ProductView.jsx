@@ -1,6 +1,8 @@
 'use client';
 
 import { Fragment } from 'react';
+import StoneDetails from '@/components/StoneDetails';
+import StoreFinder from '@/components/StoreFinder';
 import { useShop } from '@/components/ShopProvider';
 import { css } from '@/lib/css';
 
@@ -456,6 +458,15 @@ export default function ProductView() {
           </div>
         </div>
       </section>
+        <section className="sec tight detail">
+          <StoneDetails product={v.cur} />
+          <div id="magazalar">
+            <span className="eyb">Mağazada görün</span>
+            <h2>Hangi mağazada?</h2>
+            <p className="small">Güncel stok burada gösterilmez. Gitmeden önce mağazaya sorun.</p>
+            <StoreFinder key={v.cur.id} product={v.cur} />
+          </div>
+        </section>
       {v.cur?.priced && (
         <>
           <section className="sec set">
