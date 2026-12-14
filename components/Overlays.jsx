@@ -378,7 +378,7 @@ export default function Overlays() {
                     <div className="mcol">
                       {COLLECTIONS.map(c => (
                         <a key={c.href} href={c.href} {...(c.href.startsWith('/') ? {} : { target: '_blank', rel: 'noopener' })}>
-                          <span aria-hidden="true">{c.img ? <img src={c.img} alt="" loading="lazy" referrerPolicy="no-referrer" /> : c.name[0]}</span>
+                          <span aria-hidden="true">{c.img ? <img src={c.img} alt="" loading="lazy" referrerPolicy="no-referrer" /> : null}</span>
                           <b lang="en">{c.name}</b>
                         </a>
                       ))}
