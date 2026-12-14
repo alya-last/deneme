@@ -4,37 +4,60 @@ import { useState } from 'react';
 import { STORES } from '@/lib/stores';
 import { WA } from '@/lib/data';
 
-const CITIES = ['Tümü', ...new Set(STORES.map(s => s.city))];
+const CITIES = [...new Set(STORES.map(s => s.city))];
 
 export default function StoreFinder({ product }) {
-  const [city, setCity] = useState('Tümü');
+  const [city, setCity] = useState(CITIES[0]);
+  const [open, setOpen] = useState(STORES[0].name);
+  const list = STORES.filter(s => s.city === city);
+  const pick = c => {
+    setCity(c);
+    setOpen(STORES.find(s => s.city === c).name);
+  };
   const ask = store => {
     const text = product
-      ? `Merhaba, ${product.name} (${product.code}) ${store.name} mağazasında görülebilir mi?`
+      ? `Merhaba, ${product.name} (${product.code}) parçasını ${store.name} adresinde görmek istiyorum.`
       : `Merhaba, ${store.name} hakkında bilgi almak istiyorum.`;
     return WA + '?text=' + encodeURIComponent(text);
   };
+  const map = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name + ' ' + s.address + ' ' + s.city);
 
   return (
     <div className="stores">
       <div className="store-cities" role="group" aria-label="Şehir">
         {CITIES.map(c => (
-          <button key={c} onClick={() => setCity(c)} aria-pressed={city === c}>{c}</button>
+          <button key={c} onClick={() => pick(c)} aria-pressed={city === c}>
+            {c}<small>{STORES.filter(s => s.city === c).length} adres</small>
+          </button>
         ))}
       </div>
       <ul>
-        {STORES.filter(s => city === 'Tümü' || s.city === city).map(s => (
-          <li key={s.name}>
-            <span className="store-kind">{s.own ? 'Roberto Bravo mağazası' : 'Satış noktası'} · {s.city}</span>
-            <b>{s.name}</b>
-            <p>{s.address}</p>
-            <div>
-              <a href={'tel:' + s.phone.replace(/\s/g, '')}>{s.phone}</a>
-              <a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name + ' ' + s.address + ' ' + s.city)} target="_blank" rel="noopener">Yol tarifi</a>
-              <a href={ask(s)} target="_blank" rel="noopener">{product ? 'Bu parçayı sorun' : 'WhatsApp'}</a>
-            </div>
-          </li>
-        ))}
+        {list.map(s => {
+          const on = open === s.name;
+          return (
+            <li key={s.name} className={on ? 'on' : undefined}>
+              <button className="store-head" onClick={() => setOpen(on ? null : s.name)} aria-expanded={on}>
+                <span>
+                  <b>{s.name.replace(' Mağazası', '')}</b>
+                  <small>{s.own ? 'Roberto Bravo butiği' : 'Yetkili satış noktası'}</small>
+                </span>
+                <i aria-hidden="true" />
+              </button>
+              {on && (
+                <div className="store-body">
+                  <p>{s.address}</p>
+                  <a className="store-cta" href={ask(s)} target="_blank" rel="noopener">
+                    {product ? 'Bu parçayı burada görün' : 'WhatsApp ile yazın'}
+                  </a>
+                  <div className="store-acts">
+                    <a href={map(s)} target="_blank" rel="noopener">Yol tarifi</a>
+                    <a href={'tel:' + s.phone.replace(/\s/g, '')}>Mağazayı arayın</a>
+                  </div>
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ul>
       <a className="link" href="https://www.robertobravo.com/magazalar" target="_blank" rel="noopener">Diğer şehirler ve tüm mağazalar</a>
     </div>
