@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment } from 'react';
+import Timeline from '@/components/Timeline';
 import { useShop } from '@/components/ShopProvider';
 import { css } from '@/lib/css';
 
@@ -9,10 +10,9 @@ export default function BagView() {
   return (
     <>
       <section className="sec">
-        <div className="sh">
-          <h2>
-            {"Sepetim"}
-          </h2>
+        <div className="od-head bag-head">
+          <span className="eyb">{v.hasBag ? v.bagCount + ' parça sizi bekliyor' : 'Vitrininiz'}</span>
+          <h1>Sepetim</h1>
         </div>
         {' '}
         {v.noBag && (
@@ -88,159 +88,91 @@ export default function BagView() {
         {' '}
         {v.hasBag && (
           <>
-            <div className="cart">
-              <div>
-                <div className="promise">
-                  <div>
-                    <b>
-                      {"Ürünleriniz sizin için özel olarak üretilecek."}
-                    </b>
-                    <span>
-                      {"Tahmini kargoya veriliş: "}
-                      {v.ready}
-                      {" (7 iş günü)"}
-                    </span>
-                  </div>
-                </div>
-                {' '}
-                {(v.lines || []).map((l, lIndex) => (
-                  <Fragment key={lIndex}>
-                    <div className="line">
-                      <img src={l?.img} alt={l?.name} />
-                      <div className="lt">
-                        <span className="nm">
-                          {l?.name}
-                        </span>
-                        <small>
-                          {l?.sub}
-                        </small>
-                        <b>
-                          {l?.total}
-                        </b>
-                        <div className="row">
-                          <div className="qty">
-                            <button onClick={l?.dec} aria-label="Azalt">
-                              {"−"}
-                            </button>
-                            <span>
-                              {l?.qty}
-                            </span>
-                            <button onClick={l?.inc} aria-label="Artır">
-                              {"+"}
-                            </button>
-                          </div>
-                          <button className="link" onClick={l?.remove}>
-                            {"Kaldır"}
-                          </button>
+            <ol className="bag-path" aria-label="Sipariş adımları">
+              {['Sepet', 'Teslimat', 'Ödeme', 'Onay'].map((t, i) => (
+                <li key={t} aria-current={i ? undefined : 'step'}>{t}</li>
+              ))}
+            </ol>
+            <div className="od-grid">
+              <div className="bag-main">
+                {v.lines.map(l => (
+                  <article className="bag-item" key={l.key}>
+                    <button className="bag-photo" onClick={l.open} aria-label={l.name + ' sayfasını açın'}>
+                      <img src={l.img} alt="" />
+                    </button>
+                    <div>
+                      <h3>{l.name}</h3>
+                      <small>{l.sub}</small>
+                      {l.size && (
+                        <label className="bag-size">
+                          Yüzük ölçüsü
+                          <select value={l.size} onChange={e => l.setSize(+e.target.value)}>
+                            {v.sizes.map(z => (
+                              <option key={z.n} value={z.n}>{z.n}</option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
+                      <div className="row">
+                        <div className="qty">
+                          <button onClick={l.dec} aria-label="Azalt">−</button>
+                          <span>{l.qty}</span>
+                          <button onClick={l.inc} aria-label="Artır">+</button>
                         </div>
+                        <button className="link" onClick={l.toFav}>Favorilere taşı</button>
+                        <button className="link" onClick={l.remove}>Kaldır</button>
                       </div>
                     </div>
-                  </Fragment>
+                    <div className="bag-price">
+                      <s>{l.old}</s>
+                      <b>{l.total}</b>
+                    </div>
+                  </article>
                 ))}
-                {' '}
-                <div className="giftw">
+
+                <div className="bag-gift">
                   <button className="chk" onClick={v.tBagGift} aria-pressed={v.bagGift}>
-                    <span>
-                      {v.bagGiftMark}
-                    </span>
-                    {"İmza hediye kutusu ve not kartı · ücretsiz"}
+                    <span>{v.bagGiftMark}</span>
+                    İmza hediye kutusu ve not kartı · ücretsiz
                   </button>
                   {v.bagGift && (
-                    <>
-                      <textarea onChange={v.onNote} value={v.note ?? ''} maxLength={140} placeholder="Not kartına yazılacak mesaj" aria-label="Not kartı mesajı" />
-                    </>
+                    <div className="bag-note">
+                      <label>
+                        Not kartı mesajı
+                        <textarea rows={4} onChange={v.onNote} value={v.note} maxLength={140} placeholder="Mesajınızı yazın" />
+                        <small>{v.note.length}/140</small>
+                      </label>
+                      <div className="bag-card" aria-hidden="true">
+                        <p>{v.note || 'Mesajınız burada görünecek'}</p>
+                        <span>Roberto Bravo</span>
+                      </div>
+                    </div>
                   )}
                 </div>
+
+                <h3>Parçanızın yolculuğu</h3>
+                <Timeline steps={v.steps} />
               </div>
-              {' '}
-              <aside className="sum">
-                <h3>
-                  {"Sipariş özeti"}
-                </h3>
-                <div className="kv">
-                  <span>
-                    {"Liste tutarı"}
-                  </span>
-                  <span>
-                    {v.gross}
-                  </span>
-                </div>
-                <div className="kv red">
-                  <span>
-                    {"Yılbaşı indirimi"}
-                  </span>
-                  <span>
-                    {"−"}
-                    {v.saved}
-                  </span>
-                </div>
-                <div className="kv">
-                  <span>
-                    {"Sigortalı kargo"}
-                  </span>
-                  <span>
-                    {"Ücretsiz"}
-                  </span>
-                </div>
-                <div className="kv">
-                  <span>
-                    {"İmza kutu"}
-                  </span>
-                  <span>
-                    {"Ücretsiz"}
-                  </span>
-                </div>
-                <div className="kv tot">
-                  <span>
-                    {"Toplam"}
-                  </span>
-                  <span>
-                    {v.total}
-                  </span>
-                </div>
-                <p className="small">
-                  {"3 taksit ile aylık "}
-                  {v.third}
-                  {" (örnek)"}
-                </p>
-                <button className="btn solid" onClick={v.goCheckout}>
-                  {"Güvenli ödemeye geç"}
-                </button>
-                <button className="btn ghost" onClick={v.goAll}>
-                  {"Alışverişe devam"}
-                </button>
-                <ul className="usp col">
-                  <li>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M2.500 6h11v11h-11zM13.500 10h4.500l3.500 3.500V17h-8" />
-                      <circle cx="7" cy="18" r="1.800" />
-                      <circle cx="17" cy="18" r="1.800" />
-                    </svg>
-                    {"Ücretsiz sigortalı teslimat"}
-                  </li>
-                  <li>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M8 5 4 9l4 4" />
-                      <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
-                    </svg>
-                    {"14 gün iade (standart dışı ölçü hariç)"}
-                  </li>
-                  <li>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M4 5h16v11H10l-5 4v-4H4Z" />
-                    </svg>
-                    {"WhatsApp: +90 530 264 58 15"}
-                  </li>
-                </ul>
+
+              <aside className="od-ticket">
+                <h3>Sipariş özeti</h3>
+                <div className="kv"><span>Liste tutarı</span><span>{v.gross}</span></div>
+                <div className="kv red"><span>Yılbaşı indirimi</span><span>−{v.saved}</span></div>
+                <div className="kv"><span>Sigortalı kargo</span><span>Ücretsiz</span></div>
+                <div className="kv"><span>İmza kutu</span><span>Ücretsiz</span></div>
+                <div className="od-cut" aria-hidden="true" />
+                <div className="kv tot"><span>Toplam</span><span>{v.total}</span></div>
+                <p className="small">3 taksit ile aylık {v.third} (örnek)</p>
+                <button className="btn solid" onClick={v.goCheckout}>Ödemeye geç</button>
+                <button className="btn ghost" onClick={v.goAll}>Alışverişe devam</button>
+                <p className="od-ready">Tahmini kargoya veriliş <b>{v.ready}</b></p>
               </aside>
             </div>
-            {' '}
+
             {v.hasRecs && (
               <>
                 <div className="sh mt48">
-                  <h2>
-                    {"Bunları da ekleyebilirsiniz"}
-                  </h2>
+                  <h2>Bunları da ekleyebilirsiniz</h2>
                 </div>
                 <div className="grid">
                   {(v.recs || []).map((p, pIndex) => (

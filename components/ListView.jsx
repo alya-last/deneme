@@ -1,11 +1,36 @@
 'use client';
 
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
+import { byId } from '@/lib/data';
 import { useShop } from '@/components/ShopProvider';
 import { css } from '@/lib/css';
 
+const GROUPS = [
+  { key: 'price', title: 'Fiyat (indirimli)', options: [
+    ['low', '₺75.000 altı', p => p.price && p.price < 75000],
+    ['mid', '₺75.000 – ₺100.000', p => p.price >= 75000 && p.price < 100000],
+    ['high', '₺100.000 – ₺200.000', p => p.price >= 100000 && p.price < 200000],
+    ['top', '₺200.000 üzeri', p => p.price >= 200000],
+  ] },
+  { key: 'col', title: 'Koleksiyon', options: ['Black Orchid', 'Roberto Bravo'].map(c => [c, c, p => p.col === c]) },
+  { key: 'buy', title: 'Satın alma', options: [
+    ['cart', 'Sepete eklenebilir', p => !!p.price],
+    ['ask', 'Fiyat için iletişim', p => !p.price],
+  ] },
+];
+
+// Aynı gruptaki seçimler "veya", gruplar arası "ve" ile birleşir.
+const matches = (product, picked, skip) =>
+  GROUPS.every(g => g.key === skip || !picked[g.key]?.length || g.options.some(([id, , test]) => picked[g.key].includes(id) && test(product)));
+
 export default function ListView() {
   const v = useShop();
+  const [picked, setPicked] = useState({});
+  const [open, setOpen] = useState(false);
+  const inCategory = v.list.map(p => byId(p.id));
+  const list = v.list.filter(p => matches(byId(p.id), picked));
+  const active = GROUPS.flatMap(g => g.options.filter(([id]) => picked[g.key]?.includes(id)).map(([id, label]) => ({ group: g.key, id, label })));
+  const toggle = (key, id) => setPicked(s => ({ ...s, [key]: s[key]?.includes(id) ? s[key].filter(x => x !== id) : [...(s[key] || []), id] }));
   return (
     <>
       <div className="vitrin">
@@ -28,19 +53,62 @@ export default function ListView() {
           ))}
         </nav>
         <div className="vitrin-bar">
-          <p aria-live="polite">{v.plpCount}</p>
-          <div className="sorter" role="group" aria-label="Sıralama">
-            {(v.sorts || []).map(f => (
-              <button key={f.t} onClick={f.pick} aria-pressed={f.on}>
-                {f.t}
-              </button>
+          <button className="filter-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="filtreler">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d="M3 6h18M6 12h12M10 18h4" />
+            </svg>
+            Filtrele{active.length > 0 && <b>{active.length}</b>}
+          </button>
+          <p aria-live="polite">{list.length} parça</p>
+          <label className="sort-select">
+            Sırala
+            <select value={v.sorts.findIndex(f => f.on)} onChange={e => v.sorts[+e.target.value].pick()}>
+              {v.sorts.map((f, i) => (
+                <option key={f.t} value={i}>{f.t}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {open && (
+          <div className="filter-panel" id="filtreler">
+            {GROUPS.map(g => (
+              <fieldset key={g.key}>
+                <legend>{g.title}</legend>
+                {g.options.map(([id, label, test]) => {
+                  const count = inCategory.filter(p => matches(p, picked, g.key) && test(p)).length;
+                  const on = !!picked[g.key]?.includes(id);
+                  return (
+                    <label key={id} className={!count && !on ? 'none' : ''}>
+                      <input type="checkbox" checked={on} disabled={!count && !on} onChange={() => toggle(g.key, id)} />
+                      <span>{label}</span>
+                      <small>{count}</small>
+                    </label>
+                  );
+                })}
+              </fieldset>
             ))}
           </div>
-        </div>
+        )}
+        {active.length > 0 && (
+          <div className="filter-tags">
+            {active.map(a => (
+              <button key={a.group + a.id} onClick={() => toggle(a.group, a.id)} aria-label={a.label + ' filtresini kaldır'}>
+                {a.label} ✕
+              </button>
+            ))}
+            <button className="link" onClick={() => setPicked({})}>Tümünü temizle</button>
+          </div>
+        )}
       </div>
       <section className="sec tight">
+        {!list.length && (
+          <div className="filter-empty">
+            <p>Bu seçimlerle eşleşen parça yok.</p>
+            <button className="btn ghost" onClick={() => setPicked({})}>Filtreleri temizle</button>
+          </div>
+        )}
         <div className="grid">
-          {(v.list || []).map((p, pIndex) => (
+          {list.map((p, pIndex) => (
             <Fragment key={pIndex}>
               <div className="card">
                 <button className="ph" onClick={p?.open} aria-label={p?.name}>
