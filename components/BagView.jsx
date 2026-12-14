@@ -11,8 +11,8 @@ export default function BagView() {
     <>
       <section className="sec">
         <div className="od-head bag-head">
-          <span className="eyb">{v.hasBag ? v.bagCount + ' parça sizi bekliyor' : 'Vitrininiz'}</span>
-          <h1>Sepetim</h1>
+          <span className="eyb">{v.hasBag ? v.bagCount + ' özel parça' : 'Kişisel seçkiniz'}</span>
+          <h1>Seçkim</h1>
         </div>
         {' '}
         {v.noBag && (
@@ -23,7 +23,7 @@ export default function BagView() {
                 <path d="M8.500 11V7a3.500 3.500 0 0 1 7 0v4" />
               </svg>
               <p>
-                {"Sepetiniz henüz boş."}
+                {"Seçkiniz henüz boş."}
               </p>
               <button className="btn solid" onClick={v.goAll}>
                 {"Koleksiyonu keşfedin"}
@@ -89,7 +89,7 @@ export default function BagView() {
         {v.hasBag && (
           <>
             <ol className="bag-path" aria-label="Sipariş adımları">
-              {['Sepet', 'Teslimat', 'Ödeme', 'Onay'].map((t, i) => (
+              {['Seçki', 'Teslimat', 'Ödeme', 'Onay'].map((t, i) => (
                 <li key={t} aria-current={i ? undefined : 'step'}>{t}</li>
               ))}
             </ol>
@@ -150,29 +150,29 @@ export default function BagView() {
                   )}
                 </div>
 
-                <h3>Parçanızın yolculuğu</h3>
+                <h3>Eserinizin hazırlanışı</h3>
                 <Timeline steps={v.steps} />
               </div>
 
               <aside className="od-ticket">
-                <h3>Sipariş özeti</h3>
+                <h3>Seçki özeti</h3>
                 <div className="kv"><span>Liste tutarı</span><span>{v.gross}</span></div>
-                <div className="kv red"><span>Yılbaşı indirimi</span><span>−{v.saved}</span></div>
+                <div className="kv red"><span>Yılbaşı ayrıcalığı</span><span>−{v.saved}</span></div>
                 <div className="kv"><span>Sigortalı kargo</span><span>Ücretsiz</span></div>
-                <div className="kv"><span>İmza kutu</span><span>Ücretsiz</span></div>
+                <div className="kv"><span>İmza hediye kutusu</span><span>İkramımız</span></div>
                 <div className="od-cut" aria-hidden="true" />
                 <div className="kv tot"><span>Toplam</span><span>{v.total}</span></div>
                 <p className="small">3 taksit ile aylık {v.third} (örnek)</p>
-                <button className="btn solid" onClick={v.goCheckout}>Ödemeye geç</button>
-                <button className="btn ghost" onClick={v.goAll}>Alışverişe devam</button>
-                <p className="od-ready">Tahmini kargoya veriliş <b>{v.ready}</b></p>
+                <button className="btn solid" onClick={v.goCheckout}>Siparişi tamamlayın</button>
+                <button className="btn ghost" onClick={v.goAll}>Koleksiyona dönün</button>
+                <p className="od-ready">Öngörülen gönderim <b>{v.ready}</b></p>
               </aside>
             </div>
 
             {v.hasRecs && (
               <>
                 <div className="sh mt48">
-                  <h2>Bunları da ekleyebilirsiniz</h2>
+                  <h2>Seçkinizi tamamlayın</h2>
                 </div>
                 <div className="grid">
                   {(v.recs || []).map((p, pIndex) => (

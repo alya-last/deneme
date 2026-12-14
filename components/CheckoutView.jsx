@@ -59,8 +59,8 @@ export default function CheckoutView() {
     return (
       <section className="od od-empty">
         <h1>Ödeme</h1>
-        <p>Sepetiniz boş. Bir parça seçince ödeme adımları burada açılır.</p>
-        <button className="btn solid" onClick={v.goAll}>Koleksiyona göz atın</button>
+        <p>Seçkiniz henüz boş. Bir parça seçtiğinizde ödeme adımları burada açılır.</p>
+        <button className="btn solid" onClick={v.goAll}>Koleksiyonu keşfedin</button>
       </section>
     );
   }
@@ -68,7 +68,7 @@ export default function CheckoutView() {
   return (
     <section className="od">
       <div className="od-head">
-        <span className="eyb">Atölyeye son adım</span>
+        <span className="eyb">Size özel hazırlanacak</span>
         <h1>Ödeme</h1>
         <p className="od-demo">Demo: sipariş oluşmaz, bilgiler kaydedilmez, kart bilgisi istenmez.</p>
       </div>
@@ -89,14 +89,14 @@ export default function CheckoutView() {
           {step === 0 && (
             <form onSubmit={toPayment} noValidate>
               <div className="od-row">
-                <h2>Parçanız nereye gelsin?</h2>
+                <h2>Teslimat tercihiniz</h2>
                 <button type="button" className="link" onClick={() => { setForm(SAMPLE); setErrors({}); }}>Örnek bilgilerle doldur</button>
               </div>
               <div className="od-cards two">
                 {v.ship.map((o, i) => (
                   <button type="button" key={o.t} className="od-card" onClick={o.pick} aria-pressed={o.on}>
                     <b>{o.t}</b>
-                    <small>{i ? 'Hazır olunca mağazadan alın' : 'Sigortalı kargo ile adresinize'}</small>
+                    <small>{i ? 'Hazırlandığında mağazamızda sizi karşılayalım' : 'Sigortalı gönderimle kapınıza'}</small>
                   </button>
                 ))}
               </div>
@@ -113,7 +113,7 @@ export default function CheckoutView() {
 
           {step === 1 && (
             <>
-              <h2>Nasıl ödemek istersiniz?</h2>
+              <h2>Ödeme tercihiniz</h2>
               <div className="od-cards">
                 {v.pays.map((o, i) => (
                   <button key={o.t} className="od-card" onClick={o.pick} aria-pressed={o.on}>
@@ -138,13 +138,13 @@ export default function CheckoutView() {
                 </div>
               )}
               <p className="small">Gerçek sitede kart bilgisi ödeme sağlayıcısının güvenli ekranında alınır.</p>
-              <button className="btn solid od-next" onClick={v.st3}>Siparişi gözden geçir</button>
+              <button className="btn solid od-next" onClick={v.st3}>Özeti görüntüle</button>
             </>
           )}
 
           {step === 2 && (
             <>
-              <h2>Son bir bakış</h2>
+              <h2>Siparişinizin özeti</h2>
               <dl className="od-review">
                 <div>
                   <dt>Teslimat</dt>
@@ -176,7 +176,7 @@ export default function CheckoutView() {
         </div>
 
         <aside className="od-ticket">
-          <h3>Atölye fişiniz</h3>
+          <h3>Seçkiniz</h3>
           {v.lines.map((l, i) => (
             <div className="od-item" key={i}>
               <img src={l.img} alt="" />
@@ -196,7 +196,7 @@ export default function CheckoutView() {
           <div className="kv"><span>Liste tutarı</span><span>{v.gross}</span></div>
           <div className="kv red"><span>İndirim</span><span>−{v.saved}</span></div>
           <div className="kv tot"><span>Toplam</span><span>{v.total}</span></div>
-          <p className="od-ready">Tahmini kargoya veriliş <b>{v.ready}</b></p>
+          <p className="od-ready">Öngörülen gönderim <b>{v.ready}</b></p>
         </aside>
       </div>
     </section>
