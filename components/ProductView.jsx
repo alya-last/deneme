@@ -360,16 +360,20 @@ export default function ProductView() {
           {' '}
           <ul className="assure">
             <li>
-              {"Ücretsiz sigortalı kargo"}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h11v9H3Z M14 10h4l3 3v3h-7 M7 18.500a1.500 1.500 0 1 0 0-.010 M17.500 18.500a1.500 1.500 0 1 0 0-.010" /></svg>
+              <span>Ücretsiz sigortalı kargo</span>
             </li>
             <li>
-              {"Kalite kontrol"}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6Z M9 12l2 2 4-4" /></svg>
+              <span>Kalite kontrol</span>
             </li>
             <li>
-              {"14 gün iade*"}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 7 5 11l4 4 M5 11h9a5 5 0 0 1 0 10h-2" /></svg>
+              <span>14 gün iade*</span>
             </li>
             <li>
-              {"Bakım desteği"}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 3l1.800 5.200L18 10l-5.200 1.800L11 17l-1.800-5.200L4 10l5.200-1.800Z M18.500 15l.800 2.200 2.200.800-2.200.800-.800 2.200-.800-2.200-2.200-.800 2.200-.800Z" /></svg>
+              <span>Bakım desteği</span>
             </li>
           </ul>
           {' '}

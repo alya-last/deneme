@@ -1,3 +1,11 @@
+import '@fontsource/jost/300.css';
+import '@fontsource/jost/400.css';
+import '@fontsource/jost/500.css';
+import '@fontsource/jost/600.css';
+import '@fontsource/eb-garamond/400.css';
+import '@fontsource/libre-franklin/400.css';
+import '@fontsource/libre-franklin/500.css';
+import '@fontsource/libre-franklin/600.css';
 import './globals.css';
 import ShopProvider from '@/components/ShopProvider';
 import Header from '@/components/Header';
@@ -15,7 +23,6 @@ export default function RootLayout({ children }) {
   return (
     <html lang="tr">
       <head>
-        <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
       </head>
       <body>
         <div id="root">
