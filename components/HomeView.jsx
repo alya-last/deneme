@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment } from 'react';
+import Countdown from '@/components/Countdown';
 import { useShop } from '@/components/ShopProvider';
 import { css } from '@/lib/css';
 
@@ -8,14 +9,31 @@ export default function HomeView() {
   const v = useShop();
   return (
     <>
-      <button className="hero" onClick={v.goSale} aria-label="Tüm koleksiyonlarda %50 indirim, 10–31 Aralık 2026">
-        <img className="d" src="/img/camp_d.jpg" alt="Tüm koleksiyonlarda %50 indirim" />
-        <img className="m" src="/img/camp_m.jpg" alt="Tüm koleksiyonlarda %50 indirim" />
-      </button>
-      <section className="season">
-        <h2>Yılbaşı ayrıcalığı</h2>
-        <p>10–31 Aralık 2026 · {v.left}</p>
-        <button className="btn" onClick={v.goSale}>Seçkiyi keşfedin</button>
+      <section className="mast">
+        <button className="mast-img" onClick={v.goSale} aria-label="Tüm koleksiyonlarda %50 indirim, 10–31 Aralık 2026">
+          <picture>
+            <source media="(max-width:900px)" srcSet="/img/camp_m.jpg" />
+            <img src="/img/camp_d.jpg" alt="Tüm koleksiyonlarda %50 indirim" />
+          </picture>
+        </button>
+        <div className="mast-buy">
+          <Countdown />
+          <ul>
+            {(v.best || []).slice(0, 3).map((p, i) => (
+              <li key={i}>
+                <button className="mast-ph" onClick={p.open} aria-label={p.name}>
+                  <img src={p.img} alt="" style={css(p.fit)} />
+                </button>
+                <button className="mast-t" onClick={p.open}>
+                  <b>{p.name}</b>
+                  <span><s>{p.old}</s> {p.price}</span>
+                </button>
+                <button className="mast-add" onClick={p.add}>Ekle</button>
+              </li>
+            ))}
+          </ul>
+          <button className="mast-all" onClick={v.goSale}>Tüm indirimli ürünleri gör</button>
+        </div>
       </section>
       <section className="sec">
         <div className="sh">

@@ -2,32 +2,35 @@
 
 import { useState } from 'react';
 import { STORES } from '@/lib/stores';
-import { WA } from '@/lib/data';
+import { STOCK } from '@/lib/stock';
 
 const CITIES = [...new Set(STORES.map(s => s.city))];
 
 export default function StoreFinder({ product }) {
-  const [city, setCity] = useState(CITIES[0]);
-  const [open, setOpen] = useState(STORES[0].name);
-  const list = STORES.filter(s => s.city === city);
+  const stock = product ? STOCK[product.code] : undefined;
+  // stok biliniyorsa yalnızca parçanın bulunduğu mağazalar listelenir
+  const have = stock ? STORES.filter(s => stock[s.name] > 0) : STORES;
+  const cities = CITIES.filter(c => have.some(s => s.city === c));
+  const [city, setCity] = useState(cities[0]);
+  const [open, setOpen] = useState(have[0]?.name);
+  const list = have.filter(s => s.city === city);
   const pick = c => {
     setCity(c);
-    setOpen(STORES.find(s => s.city === c).name);
-  };
-  const ask = store => {
-    const text = product
-      ? `Merhaba, ${product.name} (${product.code}) parçasını ${store.name} adresinde görmek istiyorum.`
-      : `Merhaba, ${store.name} hakkında bilgi almak istiyorum.`;
-    return WA + '?text=' + encodeURIComponent(text);
+    setOpen(have.find(s => s.city === c).name);
   };
   const map = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name + ' ' + s.address + ' ' + s.city);
+  const note = !product ? null
+    : !stock ? 'Bu parçanın mağaza stoğu henüz sisteme bağlanmadı.'
+    : have.length ? `Bu parça şu an ${have.length} mağazada var.`
+    : 'Bu parça şu an mağazalarda yok, sizin için üretilir.';
 
   return (
     <div className="stores">
+      {note && <p className={have.length && stock ? 'stock yes' : 'stock'}>{note}</p>}
       <div className="store-cities" role="group" aria-label="Şehir">
-        {CITIES.map(c => (
+        {cities.map(c => (
           <button key={c} onClick={() => pick(c)} aria-pressed={city === c}>
-            {c}<small>{STORES.filter(s => s.city === c).length} adres</small>
+            {c}<small>{have.filter(s => s.city === c).length} {stock ? 'mağaza' : 'adres'}</small>
           </button>
         ))}
       </div>
@@ -39,16 +42,13 @@ export default function StoreFinder({ product }) {
               <button className="store-head" onClick={() => setOpen(on ? null : s.name)} aria-expanded={on}>
                 <span>
                   <b>{s.name.replace(' Mağazası', '')}</b>
-                  <small>{s.own ? 'Roberto Bravo butiği' : 'Yetkili satış noktası'}</small>
+                  <small>{s.own ? 'Roberto Bravo butiği' : 'Yetkili satış noktası'}{stock ? ' · stokta ' + stock[s.name] + ' adet' : ''}</small>
                 </span>
                 <i aria-hidden="true" />
               </button>
               {on && (
                 <div className="store-body">
                   <p>{s.address}</p>
-                  <a className="store-cta" href={ask(s)} target="_blank" rel="noopener">
-                    {product ? 'Bu parçayı burada görün' : 'WhatsApp ile yazın'}
-                  </a>
                   <div className="store-acts">
                     <a href={map(s)} target="_blank" rel="noopener">Yol tarifi</a>
                     <a href={'tel:' + s.phone.replace(/\s/g, '')}>Mağazayı arayın</a>

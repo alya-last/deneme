@@ -475,7 +475,6 @@ export default function ProductView() {
           <div id="magazalar">
             <span className="eyb">Mağazada görün</span>
             <h2>Hangi mağazada?</h2>
-            <p className="small">Güncel stok burada gösterilmez. Gitmeden önce mağazaya sorun.</p>
             <StoreFinder key={v.cur.id} product={v.cur} />
           </div>
         </section>
