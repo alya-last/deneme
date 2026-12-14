@@ -81,8 +81,10 @@ export default function ProductView() {
               {"Model: "}
               {v.cur?.code}
             </span>
-            <button className="link" onClick={v.cur?.fav} aria-pressed={v.cur?.liked}>
-              {v.favText}
+            <button className="pfav" onClick={v.cur?.fav} aria-pressed={v.cur?.liked} aria-label={v.favText} title={v.favText}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 20s-7.500-4.600-7.500-10.200A4.100 4.100 0 0 1 12 7.500a4.100 4.100 0 0 1 7.500 2.300C19.500 15.400 12 20 12 20Z" />
+              </svg>
             </button>
           </div>
           {' '}
@@ -127,7 +129,7 @@ export default function ProductView() {
               <div className="gift">
                 <img src="/img/ayna.jpg" alt="Led makyaj aynası" width="100" height="100" />
                 <div>
-                  <small>Hediye kampanyası · İkramımız</small>
+                  <small>Size armağanımız</small>
                   <b>Özel Ayna Hediye</b>
                   <p>Tüm alışverişlerinizde ışıltınızı tamamlayacak led makyaj aynası hediye.</p>
                 </div>
@@ -305,35 +307,40 @@ export default function ProductView() {
             </>
           )}
           {' '}
-          <div className="maison">
+          <div className="concierge">
+            <p>Size eşlik edelim</p>
             <a href={v.askUrl} target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M4 5h16v11H10l-5 4v-4H4Z" />
               </svg>
-              {"Danışmana sorun"}
+              <b>Danışmanınız</b>
+              <small>WhatsApp’tan yazın</small>
             </a>
             <button onClick={v.oBook}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M4 6h16v15H4zM4 10.500h16M8.500 3.500v5M15.500 3.500v5" />
               </svg>
-              {"Randevu"}
+              <b>Randevu</b>
+              <small>Size özel zaman</small>
             </button>
             <button onClick={v.oStore}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 21s7-6.200 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21Z" />
                 <circle cx="12" cy="9.500" r="2.500" />
               </svg>
-              {"Mağazada gör"}
+              <b>Mağazada görün</b>
+              <small>İstanbul · Antalya</small>
             </button>
             <a href={v.hintUrl} target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M4 9h16v4H4zM5.500 13v8h13v-8M12 9v12M12 9C9 9 7 7.500 8 5.500S12 5 12 9c0-4 3-5.500 4-3.500S15 9 12 9" />
               </svg>
-              {"İpucu gönder"}
+              <b>İpucu verin</b>
+              <small>Sevdiğinize iletin</small>
             </a>
           </div>
           {' '}
-          <ul className="usp">
+          <ul className="promise">
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M2.500 6h11v11h-11zM13.500 10h4.500l3.500 3.500V17h-8" />
