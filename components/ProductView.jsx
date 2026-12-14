@@ -475,7 +475,7 @@ export default function ProductView() {
             <StoreFinder key={v.cur.id} product={v.cur} />
           </div>
         </section>
-      {v.cur?.priced && (
+      {v.cur?.priced && v.cur?.col === 'Black Orchid' && (
         <>
           <section className="sec set">
             <div className="sh">

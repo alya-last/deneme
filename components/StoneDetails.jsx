@@ -14,9 +14,10 @@ export default function StoneDetails({ product }) {
             <div><dt>Yaklaşık ağırlık</dt><dd>{info.weight || 'Danışmana sorun'}</dd></div>
             <div><dt>Model</dt><dd>{product.code}</dd></div>
           </dl>
+          {!info.stones.length && <p>Bu parçanın taş bilgisi ürün sayfasında belirtilmemiş. Danışmanınızdan isteyebilirsiniz.</p>}
           <div className="stone-grid">
-            {info.stones.map(([name, count, carat, grade, cut]) => (
-              <article key={name}>
+            {info.stones.map(([name, count, carat, grade, cut], i) => (
+              <article key={i}>
                 <StoneArt photo={PHOTOS[name]} name={name} />
                 <b>{name}</b>
                 <strong>{carat} <small>ct</small></strong>
@@ -27,7 +28,7 @@ export default function StoneDetails({ product }) {
           {info.stones.some(([name]) => PHOTOS[name]) && (
             <p className="stone-credit">
               Fotoğraflar temsilidir, parçadaki taşın kendisi değildir. Wikimedia Commons:{' '}
-              {info.stones.filter(([name]) => PHOTOS[name]).map(([name]) => (
+              {[...new Set(info.stones.map(([name]) => name))].filter(name => PHOTOS[name]).map(name => (
                 <a key={name} href={PHOTOS[name].page} target="_blank" rel="noopener">
                   {name}: {PHOTOS[name].author}, {PHOTOS[name].license}
                 </a>

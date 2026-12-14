@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from 'react';
 import { byId } from '@/lib/data';
+import Countdown from '@/components/Countdown';
 import { useShop } from '@/components/ShopProvider';
 import { css } from '@/lib/css';
 
@@ -12,7 +13,7 @@ const GROUPS = [
     ['high', '₺100.000 – ₺200.000', p => p.price >= 100000 && p.price < 200000],
     ['top', '₺200.000 üzeri', p => p.price >= 200000],
   ] },
-  { key: 'col', title: 'Koleksiyon', options: ['Black Orchid', 'Roberto Bravo'].map(c => [c, c, p => p.col === c]) },
+  { key: 'col', title: 'Koleksiyon', options: ['Black Orchid', 'Salsa', 'White Dreams', 'Roberto Bravo'].map(c => [c, c, p => p.col === c]) },
   { key: 'buy', title: 'Satın alma', options: [
     ['cart', 'Sepete eklenebilir', p => !!p.price],
     ['ask', 'Fiyat için iletişim', p => !p.price],
@@ -33,6 +34,15 @@ export default function ListView() {
   const toggle = (key, id) => setPicked(s => ({ ...s, [key]: s[key]?.includes(id) ? s[key].filter(x => x !== id) : [...(s[key] || []), id] }));
   return (
     <>
+      <div className="lban">
+        <div className="lban-t">
+          <small>Yılbaşı ayrıcalığı</small>
+          <b>Tüm koleksiyonlarda %50</b>
+          <span>10–31 Aralık 2026</span>
+          <Countdown />
+        </div>
+        <img src="/img/hands_top.jpg" alt="Roberto Bravo yüzük ve bileklikler" />
+      </div>
       <div className="vitrin">
         <div className="vitrin-head">
           <span className="eyb">{v.plpSub || 'El işçiliği mücevher'}</span>

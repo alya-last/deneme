@@ -110,7 +110,7 @@ export default function Header() {
             <>
               <div className="mega cols">
                 {COLLECTIONS.map(c => (
-                  <a key={c.href} href={c.href} target="_blank" rel="noopener">
+                  <a key={c.href} href={c.href} {...(c.href.startsWith('/') ? {} : { target: '_blank', rel: 'noopener' })}>
                     <span aria-hidden="true">{c.img ? <img src={c.img} alt="" loading="lazy" referrerPolicy="no-referrer" /> : c.name[0]}</span>
                     <b lang="en">{c.name}</b>
                   </a>
