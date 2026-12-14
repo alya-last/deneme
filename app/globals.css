@@ -154,9 +154,15 @@ footer{background:#0b0f19;color:var(--cream);overflow:hidden}
 .sizes button{border-radius:0}.chips button{border-radius:2px}
 .stick{animation:none}
 /* indirim */
-.hang{position:absolute;left:10px;top:10px;z-index:2;pointer-events:none}.hang>i{display:none}
-.hang .hb{display:flex;align-items:baseline;gap:5px;padding:5px 10px;background:rgba(255,255,255,.94);border:1px solid #d8c7a3;color:#8a6a35;line-height:1}
-.hang b{font-family:var(--serif);font-weight:500;font-size:14px}.hang small{font-size:8px;letter-spacing:.2em;text-transform:uppercase}
+.hang{position:absolute;left:14px;top:0;z-index:2;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(17,24,39,.22))}
+.hang>i{width:1px;height:18px;background:#9a7b45}
+.hang .hb{position:relative;display:flex;flex-direction:column;align-items:center;background:#b4141d;color:#fff;width:54px;padding:16px 0 9px;line-height:1;clip-path:polygon(50% 0,100% 17%,100% 100%,0 100%,0 17%)}
+.hang .hb::before{content:"";position:absolute;top:6px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #c9a86a}
+.hang .hb::after{content:"";position:absolute;inset:14px 4px 4px;border:1px solid rgba(255,255,255,.4)}
+.hang b{font-family:var(--serif);font-weight:500;font-size:22px;margin-top:4px}.hang small{font-size:9px;margin-top:3px}
+.card:hover .hang,.stagep:hover .hang{animation:swing 1.4s ease-out}@keyframes swing{20%{transform:rotate(9deg)}45%{transform:rotate(-6deg)}70%{transform:rotate(3deg)}}
+.hang.lg{left:28px}.hang.lg>i{height:40px}.hang.lg .hb{width:86px;padding:26px 0 14px}.hang.lg b{font-size:36px}.hang.lg small{font-size:12px}
+@media(max-width:900px){.hang{left:8px}.hang .hb{width:44px}.hang b{font-size:18px}.hang.lg{left:16px}.hang.lg .hb{width:68px}.hang.lg b{font-size:28px}}
 .season{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 20px;background:var(--cream);text-align:center}.season h2{font-family:var(--serif);font-weight:500;font-size:30px}.season p{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8a6a35}.season .btn{margin-top:6px;border:1px solid var(--navy)}
 .deal{display:grid;grid-template-columns:auto 1fr;border:1px solid #d8c7a3;position:relative}
 .dl{background:#faf6ee;color:#8a6a35;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 22px}.dl b{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1}.dl span{font-size:10px;letter-spacing:.24em;text-transform:uppercase;margin-top:4px}
