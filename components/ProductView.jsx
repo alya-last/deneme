@@ -174,25 +174,21 @@ export default function ProductView() {
           {v.cur?.isRing && (
             <>
               <div className="szh">
-                <span>
-                  {"Yüzük ölçüsü: "}
-                  <b>
-                    {v.size}
-                  </b>
-                </span>
+                <label htmlFor="olcu">
+                  {"Yüzük ölçüsü"}
+                </label>
                 <button className="link" onClick={v.oSize}>
                   {"Ölçümü bul"}
                 </button>
               </div>
-              <div className="sizes">
-                {(v.sizes || []).map((s, sIndex) => (
-                  <Fragment key={sIndex}>
-                    <button onClick={s?.pick} aria-pressed={s?.on}>
-                      {s?.n}
-                    </button>
-                  </Fragment>
+              <select id="olcu" className="szsel" value={v.size} onChange={e => (v.sizes || []).find(s => String(s.n) === e.target.value)?.pick()}>
+                {(v.sizes || []).map(s => (
+                  <option key={s.n} value={s.n}>
+                    {s.n}
+                    {" numara"}
+                  </option>
                 ))}
-              </div>
+              </select>
               {v.std && (
                 <>
                   <p className="ok">
