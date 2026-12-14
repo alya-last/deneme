@@ -307,66 +307,39 @@ export default function ProductView() {
             </>
           )}
           {' '}
-          <div className="concierge">
-            <p>Size eşlik edelim</p>
+          <div className="house">
+            <figure>
+              <img src="/img/hands_top.jpg" alt="Roberto Bravo yüzük ve bileklikleri" loading="lazy" />
+            </figure>
             <a href={v.askUrl} target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 5h16v11H10l-5 4v-4H4Z" />
-              </svg>
-              <b>Danışmanınız</b>
-              <small>WhatsApp’tan yazın</small>
+              <span>Danışmanınıza yazın</span>
+              <i aria-hidden="true">→</i>
             </a>
             <button onClick={v.oBook}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 6h16v15H4zM4 10.500h16M8.500 3.500v5M15.500 3.500v5" />
-              </svg>
-              <b>Randevu</b>
-              <small>Size özel zaman</small>
+              <span>Özel randevu alın</span>
+              <i aria-hidden="true">→</i>
             </button>
             <button onClick={v.oStore}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 21s7-6.200 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21Z" />
-                <circle cx="12" cy="9.500" r="2.500" />
-              </svg>
-              <b>Mağazada görün</b>
-              <small>İstanbul · Antalya</small>
+              <span>Mağazada deneyin</span>
+              <i aria-hidden="true">→</i>
             </button>
             <a href={v.hintUrl} target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 9h16v4H4zM5.500 13v8h13v-8M12 9v12M12 9C9 9 7 7.500 8 5.500S12 5 12 9c0-4 3-5.500 4-3.500S15 9 12 9" />
-              </svg>
-              <b>İpucu verin</b>
-              <small>Sevdiğinize iletin</small>
+              <span>Sevdiğinize ipucu verin</span>
+              <i aria-hidden="true">→</i>
             </a>
           </div>
           {' '}
-          <ul className="promise">
+          <ul className="assure">
             <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M2.500 6h11v11h-11zM13.500 10h4.500l3.500 3.500V17h-8" />
-                <circle cx="7" cy="18" r="1.800" />
-                <circle cx="17" cy="18" r="1.800" />
-              </svg>
               {"Ücretsiz sigortalı kargo"}
             </li>
             <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 3 4.500 6v5.500c0 4.500 3 8 7.500 9.500 4.500-1.500 7.500-5 7.500-9.500V6Z" />
-                <path d="m8.500 12 2.500 2.500 4.500-4.500" />
-              </svg>
               {"Kalite kontrol"}
             </li>
             <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M8 5 4 9l4 4" />
-                <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
-              </svg>
               {"14 gün iade*"}
             </li>
             <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200Z" />
-              </svg>
               {"Bakım desteği"}
             </li>
           </ul>
