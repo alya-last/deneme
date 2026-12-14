@@ -30,6 +30,32 @@ export default function ProductView() {
       </div>
       <section className="pdp">
         <div className="gal">
+          <div className="wall" key={v.cur?.code}>
+            {(v.thumbs || []).map((t, i) => (
+              <figure key={i}>
+                <button onClick={() => { t.pick(); v.tZoom(); }} aria-label={t.label}>
+                  <img src={t.src} alt={i ? '' : v.cur?.name} style={css(v.cur?.many && i ? '' : v.main?.fit)} referrerPolicy="no-referrer" onError={e => { e.currentTarget.closest('figure').hidden = true; }} />
+                </button>
+              </figure>
+            ))}
+            {v.cur?.priced && (
+              <>
+                <span className="hang lg">
+                  <i />
+                  <span className="hb">
+                    <b>
+                      {"%"}
+                      {v.cur?.off}
+                    </b>
+                    <small>
+                      {"indirim"}
+                    </small>
+                  </span>
+                </span>
+              </>
+            )}
+          </div>
+          {' '}
           {v.cur?.many && (
             <>
               <div className="thumbs">
@@ -433,6 +459,12 @@ export default function ProductView() {
             )}
           </div>
         </div>
+        {v.cur?.priced && (
+          <div className="buybar">
+            <div><s>{v.cur?.old}</s><b>{v.cur?.price}</b></div>
+            <button onClick={v.addCur}>Sepete ekle</button>
+          </div>
+        )}
       </section>
         <section className="sec tight detail">
           <StoneDetails product={v.cur} />
