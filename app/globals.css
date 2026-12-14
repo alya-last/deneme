@@ -363,3 +363,9 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 .xmas::before,.xmas::after{content:"✦";color:#e9d6a8;margin:0 10px;font-size:10px}
 .greet{display:flex;align-items:center;justify-content:center;gap:16px;padding:30px 20px 24px;font-family:var(--serif);font-style:italic;font-size:30px;color:#e9d6a8}.greet::before,.greet::after{content:"";width:56px;height:1px;background:rgba(233,214,168,.5)}
 .deal .df{justify-content:center;gap:6px 18px;font-size:11px;color:var(--mut)}
+/* sayaç: ince şerit */
+.deal .count{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;padding:8px 14px;text-align:left;border-left:3px solid #b8935a}.deal .count p{margin:0;letter-spacing:.14em;max-width:130px}
+.deal .count span{min-width:46px}.deal .count b{font-size:21px}.deal .count small{font-size:8px;letter-spacing:.12em}.deal .count span+span::before{font-size:16px;top:3px}
+.deal .dl{padding:8px 16px}.deal .dl b{font-size:34px}.deal .dr2{padding:8px 16px}.deal .dr2 strong{font-size:28px}.deal .df{padding:2px 14px}
+@media(min-width:901px){.pdp .gal{grid-template-columns:76px minmax(0,1fr)}.pdp .thumbs{order:0;flex-direction:column}.pdp .thumbs button{width:76px;flex:none}.pdp .stagep{aspect-ratio:auto;height:min(760px,calc(100vh - 130px))}}
+@media(max-width:900px){.pdp .stagep{aspect-ratio:1}}

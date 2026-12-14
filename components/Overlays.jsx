@@ -261,7 +261,7 @@ export default function Overlays() {
                       <img src={p?.img} alt={p?.name} style={css(p?.fit)} />
                       {p?.hasAlt && (
                         <>
-                          <img className="alt" src={p?.alt} alt="" />
+                          <img className="alt" src={p?.alt} alt="" referrerPolicy="no-referrer" />
                         </>
                       )}
                     </button>

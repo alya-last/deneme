@@ -36,7 +36,7 @@ export default function ProductView() {
                 {(v.thumbs || []).map((t, tIndex) => (
                   <Fragment key={tIndex}>
                     <button onClick={t?.pick} aria-pressed={t?.on} aria-label={t?.label}>
-                      <img src={t?.src} alt="" />
+                      <img src={t?.src} alt="" referrerPolicy="no-referrer" onError={e => { e.currentTarget.parentElement.hidden = true; }} />
                     </button>
                   </Fragment>
                 ))}
@@ -46,7 +46,7 @@ export default function ProductView() {
           {' '}
           <div className="stagep">
             <button className="zoomb" onClick={v.tZoom} aria-label="Yakınlaştır">
-              <img src={v.main?.src} alt={v.cur?.name} style={css(v.main?.fit)} />
+              <img src={v.main?.src} alt={v.cur?.name} style={css(v.main?.fit)} referrerPolicy="no-referrer" />
             </button>
             {v.cur?.priced && (
               <>
@@ -125,14 +125,6 @@ export default function ProductView() {
                   </button>
                 </div>
               </div>
-              <div className="gift">
-                <img src="/img/ayna.jpg" alt="Led makyaj aynası" width="100" height="100" />
-                <div>
-                  <small>Size armağanımız</small>
-                  <b>Özel Ayna Hediye</b>
-                  <p>Tüm alışverişlerinizde ışıltınızı tamamlayacak led makyaj aynası hediye.</p>
-                </div>
-              </div>
               {v.ref && (
                 <>
                   <p className="note">
@@ -140,22 +132,7 @@ export default function ProductView() {
                   </p>
                 </>
               )}
-              {v.plans.length > 0 && (
-                <div className="inst">
-                  <p className="inst-t">Taksit seçenekleri</p>
-                  <div className="inst-g">
-                    {v.plans.map((t, i) => (
-                      <div key={i}>
-                        <small>{t.n}</small>
-                        <b>{t.v.replace(/^\d+ × /, '')}</b>
-                        <span>{i ? 'aylık' : 'toplam'}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="inst-n">Örnek hesap; vade farkı bankaya göre değişir.</p>
-                </div>
-              )}
-            </>
+              </>
           )}
           {' '}
           {v.cur?.ask && (
@@ -167,43 +144,6 @@ export default function ProductView() {
               </div>
             </>
           )}
-          {' '}
-          <div className="mto">
-            <b>
-              {"Ürününüz sizin için özel olarak üretilmektedir."}
-            </b>
-            <p>
-              {"Tahmini üretim süresi 7 iş günü. Bugün verilen siparişin tahmini kargoya veriliş tarihi "}
-              <strong>
-                {v.ready}
-              </strong>
-              {"."}
-            </p>
-            <button className="link" onClick={v.tProc} aria-expanded={v.proc}>
-              {"Üretim aşamaları"}
-            </button>
-            {v.proc && (
-              <>
-                <div className="proc">
-                  {(v.steps || []).map((s, sIndex) => (
-                    <Fragment key={sIndex}>
-                      <div className="kv">
-                        <span>
-                          {s?.t}
-                        </span>
-                        <span>
-                          {s?.date}
-                        </span>
-                      </div>
-                    </Fragment>
-                  ))}
-                  <span className="small">
-                    {"Tarihler tahminidir; hafta sonları sayılmaz, resmî tatiller süreyi uzatabilir."}
-                  </span>
-                </div>
-              </>
-            )}
-          </div>
           {' '}
           {v.cur?.isRing && (
             <>
@@ -247,6 +187,83 @@ export default function ProductView() {
           {' '}
           {v.cur?.priced && (
             <>
+              <div className="cta">
+                <button className="btn solid grow" onClick={v.addCur}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4.500 8.500h15l-1 12.500h-13Z" />
+                    <path d="M8.500 11V7a3.500 3.500 0 0 1 7 0v4" />
+                  </svg>
+                  {"Sepete ekle · "}
+                  {v.cur?.price}
+                </button>
+                <button className="btn ghost grow" onClick={v.buyNow}>
+                  {"Hemen al"}
+                </button>
+              </div>
+              <div className="gift">
+                <img src="/img/ayna.jpg" alt="Led makyaj aynası" width="100" height="100" />
+                <div>
+                  <small>Size armağanımız</small>
+                  <b>Özel Ayna Hediye</b>
+                  <p>Tüm alışverişlerinizde ışıltınızı tamamlayacak led makyaj aynası hediye.</p>
+                </div>
+              </div>
+              {v.plans.length > 0 && (
+                <div className="inst">
+                  <p className="inst-t">Taksit seçenekleri</p>
+                  <div className="inst-g">
+                    {v.plans.map((t, i) => (
+                      <div key={i}>
+                        <small>{t.n}</small>
+                        <b>{t.v.replace(/^\d+ × /, '')}</b>
+                        <span>{i ? 'aylık' : 'toplam'}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="inst-n">Örnek hesap; vade farkı bankaya göre değişir.</p>
+                </div>
+              )}
+            </>
+          )}
+          <div className="mto">
+            <b>
+              {"Ürününüz sizin için özel olarak üretilmektedir."}
+            </b>
+            <p>
+              {"Tahmini üretim süresi 7 iş günü. Bugün verilen siparişin tahmini kargoya veriliş tarihi "}
+              <strong>
+                {v.ready}
+              </strong>
+              {"."}
+            </p>
+            <button className="link" onClick={v.tProc} aria-expanded={v.proc}>
+              {"Üretim aşamaları"}
+            </button>
+            {v.proc && (
+              <>
+                <div className="proc">
+                  {(v.steps || []).map((s, sIndex) => (
+                    <Fragment key={sIndex}>
+                      <div className="kv">
+                        <span>
+                          {s?.t}
+                        </span>
+                        <span>
+                          {s?.date}
+                        </span>
+                      </div>
+                    </Fragment>
+                  ))}
+                  <span className="small">
+                    {"Tarihler tahminidir; hafta sonları sayılmaz, resmî tatiller süreyi uzatabilir."}
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+          {' '}
+          {v.cur?.priced && (
+            <>
               <div className="opt">
                 <button className="acch" onClick={v.tEng} aria-expanded={v.engOpen}>
                   <span>
@@ -280,20 +297,7 @@ export default function ProductView() {
                 </>
               )}
               {' '}
-              <div className="cta">
-                <button className="btn solid grow" onClick={v.addCur}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M4.500 8.500h15l-1 12.500h-13Z" />
-                    <path d="M8.500 11V7a3.500 3.500 0 0 1 7 0v4" />
-                  </svg>
-                  {"Sepete ekle · "}
-                  {v.cur?.price}
-                </button>
-                <button className="btn ghost grow" onClick={v.buyNow}>
-                  {"Hemen al"}
-                </button>
-              </div>
-            </>
+              </>
           )}
           {' '}
           {v.cur?.ask && (
