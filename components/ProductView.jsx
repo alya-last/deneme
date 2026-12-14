@@ -93,80 +93,44 @@ export default function ProductView() {
           {v.cur?.priced && (
             <>
               <div className="deal">
-                <div className="dl">
-                  <b>
-                    {"%"}
-                    {v.cur?.off}
-                  </b>
-                  <span>
-                    {"indirim"}
-                  </span>
-                </div>
-                <div className="dr2">
-                  <s>
-                    {v.cur?.old}
-                  </s>
-                  <strong>
-                    {v.cur?.price}
-                  </strong>
-                  <em>
-                    {"Yılbaşı ayrıcalığınız "}
-                    {v.cur?.save}
-                  </em>
+                <div className="dprice">
+                  <s>{v.cur?.old}</s>
+                  <strong>{v.cur?.price}</strong>
+                  <span>%{v.cur?.off} indirim</span>
                 </div>
                 <Countdown />
-                <div className="df">
-                  <span>
-                    {"10–31 Aralık 2026"}
-                  </span>
-                  <button className="link" onClick={v.tRef}>
-                    {"İndirim bilgisi"}
-                  </button>
-                </div>
+                <button className="link" onClick={v.tRef}>
+                  {"İndirim bilgisi"}
+                </button>
               </div>
               <div className="gift">
                 <img src="/img/ayna.jpg" alt="Led makyaj aynası" width="100" height="100" />
-                <div>
-                  <small>Hediye kampanyası · İkramımız</small>
+                <p>
                   <b>Özel Ayna Hediye</b>
-                  <p>Tüm alışverişlerinizde ışıltınızı tamamlayacak led makyaj aynası hediye.</p>
-                </div>
+                  Her alışverişe led makyaj aynası ikramımız.
+                </p>
               </div>
               {v.ref && (
                 <>
                   <p className="note">
-                    {"Üstü çizili tutar kampanya öncesi liste fiyatıdır. Yayında, indirimden önceki 10 günün en düşük fiyatı gösterilmelidir."}
+                    {"Kampanya 10–31 Aralık 2026 tarihlerinde geçerlidir. Üstü çizili tutar kampanya öncesi liste fiyatıdır. Yayında, indirimden önceki 10 günün en düşük fiyatı gösterilmelidir."}
                   </p>
                 </>
               )}
-              <button className="acch sm" onClick={v.tInst} aria-expanded={v.inst}>
-                <span>
-                  {"Taksit seçenekleri"}
-                </span>
-                <span>
-                  {v.instMark}
-                </span>
-              </button>
-              {v.inst && (
-                <>
-                  <div className="instb">
-                    {(v.plans || []).map((t, tIndex) => (
-                      <Fragment key={tIndex}>
-                        <div>
-                          <span>
-                            {t?.n}
-                          </span>
-                          <b>
-                            {t?.v}
-                          </b>
-                        </div>
-                      </Fragment>
+              {v.plans.length > 0 && (
+                <div className="inst">
+                  <p className="inst-t">Taksit seçenekleri</p>
+                  <div className="inst-g">
+                    {v.plans.map((t, i) => (
+                      <div key={i}>
+                        <small>{t.n}</small>
+                        <b>{t.v.replace(/^\d+ × /, '')}</b>
+                        <span>{i ? 'aylık' : 'toplam'}</span>
+                      </div>
                     ))}
-                    <span className="small">
-                      {"Örnek hesap; vade farkı bankaya göre değişir."}
-                    </span>
                   </div>
-                </>
+                  <p className="inst-n">Örnek hesap; vade farkı bankaya göre değişir.</p>
+                </div>
               )}
             </>
           )}
