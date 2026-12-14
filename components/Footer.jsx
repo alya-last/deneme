@@ -1,6 +1,7 @@
 'use client';
 
 import { useShop } from '@/components/ShopProvider';
+import { COMPANY, ETBIS_URL, PAYMENTS } from '@/lib/legal';
 
 export default function Footer() {
   const v = useShop();
@@ -132,7 +133,7 @@ export default function Footer() {
                   {"Tubogas"}
                 </span>
               </a>
-              <a href="https://www.robertobravo.com/salsa" target="_blank" rel="noopener">
+              <a href="/salsa">
                 <span lang="en">
                   {"Salsa"}
                 </span>
@@ -264,6 +265,18 @@ export default function Footer() {
           <img className="fw" src="/img/logod.png" alt="Roberto Bravo" />
         </div>
         {' '}
+        <div className="fpay">
+          <b>Güvenli ödeme</b>
+          <ul aria-label="Ödeme yöntemleri">
+            {PAYMENTS.map(p => <li key={p}>{p}</li>)}
+          </ul>
+          <small>Kart bilgisi bu sitede tutulmaz. Prototip sürümünde ödeme alınmaz.</small>
+          {ETBIS_URL && <a className="fetbis" href={ETBIS_URL} target="_blank" rel="noopener">ETBİS’e kayıtlıdır</a>}
+        </div>
+        <p className="flegal">
+          <span>{COMPANY.name}</span>
+          <span>{COMPANY.address}</span>
+        </p>
         <div className="fend">
           <span>
             {"© 2026 Roberto Bravo"}

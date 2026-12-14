@@ -2,6 +2,7 @@
 
 import { Fragment } from 'react';
 import Countdown from '@/components/Countdown';
+import { Gifts, Marrakech, SalsaShelf, Services, Showcase, Silver, Trust } from '@/components/HomeExtras';
 import { useShop } from '@/components/ShopProvider';
 import { css } from '@/lib/css';
 
@@ -35,6 +36,7 @@ export default function HomeView() {
           <button className="mast-all" onClick={v.goSale}>Tüm indirimli ürünleri gör</button>
         </div>
       </section>
+      <Trust />
       <section className="sec">
         <div className="sh">
           <h2>
@@ -74,6 +76,10 @@ export default function HomeView() {
           </button>
         </div>
       </section>
+      <Showcase />
+      <SalsaShelf />
+      <Marrakech />
+      <Gifts />
       <section className="sec">
         <div className="sh">
           <h2>
@@ -149,6 +155,7 @@ export default function HomeView() {
           </button>
         </div>
       </section>
+      <Services />
       <button className="hero wide" onClick={v.goAll} aria-label="El yapımı eşsiz mücevherler">
         <img className="d" src="/img/brand_d.jpg" alt="El yapımı eşsiz mücevherler" />
         <img className="m" src="/img/brand_m.jpg" alt="El yapımı eşsiz mücevherler" />
@@ -164,6 +171,7 @@ export default function HomeView() {
           {"Tarihçe"}
         </a>
       </section>
+      <Silver />
     </>
   );
 }
