@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment } from 'react';
+import { COLLECTIONS } from '@/lib/collections';
 import StoreFinder from '@/components/StoreFinder';
 import { useShop } from '@/components/ShopProvider';
 import { css } from '@/lib/css';
@@ -374,117 +375,13 @@ export default function Overlays() {
                     <button onClick={v.lvBack}>
                       {"‹ Koleksiyonlar"}
                     </button>
-                    <div className="msm">
-                      <a href="https://www.robertobravo.com/tubogas" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Tubogas"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/salsa" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Salsa"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/marrakech" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Marrakech"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/bigo" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Bigo"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/global-warming" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Global Warming"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/soul-dance" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Soul Dance"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/white-dreams" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"White Dreams"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/gallica" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Gallica"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/anatolian-carpets" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Kilim Collection"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/noahs-ark" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Noah’s Ark"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/le-grand-bleu" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Le Grand Bleu"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/cool" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Cool"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/black-orchid" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Black Orchid"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/naviblue" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Naviblue"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/monarch-butterfly" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Monarch Butterfly"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/swan-lake" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Swan Lake"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/attach" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Attach"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/pied-de-poule" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Pied de Poule"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/black-magic" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Black Magic"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/reborn" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Reborn"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/eyes-on-you" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Eyes on You"}
-                        </span>
-                      </a>
-                      <a href="https://www.robertobravo.com/art-deco" target="_blank" rel="noopener">
-                        <span lang="en">
-                          {"Art Deco"}
-                        </span>
-                      </a>
+                    <div className="mcol">
+                      {COLLECTIONS.map(c => (
+                        <a key={c.href} href={c.href} target="_blank" rel="noopener">
+                          <span aria-hidden="true">{c.img ? <img src={c.img} alt="" loading="lazy" /> : c.name[0]}</span>
+                          <b lang="en">{c.name}</b>
+                        </a>
+                      ))}
                     </div>
                   </>
                 )}

@@ -333,4 +333,6 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 .mn .menu>.mseason{flex-direction:column;gap:2px;font-style:italic;color:#8a6a35;padding:18px 0}.mn .mseason small{font-style:normal;font-family:var(--sans,inherit);font-size:10px;letter-spacing:.28em;text-transform:uppercase}
 .mserv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#e6dac3;border:1px solid #e6dac3;margin-top:24px}.mserv button{justify-content:center;min-height:52px;background:#fbf9f5;font-size:10px;letter-spacing:.2em;text-transform:uppercase}
 .mn .menu>a.mwa{margin-top:12px;min-height:48px;padding:0;background:var(--navy);border:0;color:#fff;font-family:inherit;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
-.mn .msm{align-items:center;gap:0}.mn .msm a{justify-content:center;min-height:42px;font-family:var(--serif);font-size:19px;letter-spacing:.04em;color:var(--navy)}
+.mcol{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;padding-top:18px}.mcol a{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mcol span{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/5;overflow:hidden;background:#fff;border:1px solid #e6dac3;border-radius:999px 999px 0 0;font-family:var(--serif);font-size:46px;color:#b8935a}
+.mcol img{width:100%;height:100%;object-fit:cover}.mcol b{font-family:var(--serif);font-weight:500;font-size:17px;color:var(--navy)}
