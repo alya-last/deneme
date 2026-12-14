@@ -2,6 +2,7 @@ import './globals.css';
 import ShopProvider from '@/components/ShopProvider';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import Snow from '@/components/Snow';
 import Overlays from '@/components/Overlays';
 
 export const metadata = {
@@ -24,6 +25,7 @@ export default function RootLayout({ children }) {
               <main>{children}</main>
               <Footer />
               <Overlays />
+              <Snow />
             </div>
           </ShopProvider>
         </div>

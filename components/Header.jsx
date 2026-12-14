@@ -10,7 +10,7 @@ export default function Header() {
   return (
     <>
       <div className="strip">
-        {"10–31 Aralık 2026 tarihleri arasında tüm koleksiyonlarda %50 indirim"}
+        <span className="xmas">{"Yeni yıla özel · Tüm koleksiyonlarda %50"}</span>
       </div>
       <header className={v.topCls}>
         <div className="bar">

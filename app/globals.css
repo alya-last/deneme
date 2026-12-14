@@ -358,3 +358,7 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 .house>a,.house>button{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 2px;border-bottom:1px solid var(--line);text-align:left}
 .house span{font-family:var(--serif);font-size:20px;color:var(--navy);transition:translate .35s}.house i{font-style:normal;color:#b8935a;transition:translate .35s}.house>*:hover span{translate:6px 0}.house>*:hover i{translate:6px 0}
 .assure{list-style:none;margin:0;padding:4px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font-family:var(--serif);font-style:italic;font-size:15px;color:#8a6a35}
+/* yılbaşı */
+.snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:55}
+.xmas::before,.xmas::after{content:"✦";color:#e9d6a8;margin:0 10px;font-size:10px}
+.greet{display:flex;align-items:center;justify-content:center;gap:16px;padding:30px 20px 24px;font-family:var(--serif);font-style:italic;font-size:30px;color:#e9d6a8}.greet::before,.greet::after{content:"";width:56px;height:1px;background:rgba(233,214,168,.5)}

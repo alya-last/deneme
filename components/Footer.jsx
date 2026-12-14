@@ -7,6 +7,7 @@ export default function Footer() {
   return (
     <>
       <footer>
+        <p className="greet">Mutlu yıllar</p>
         <div className="fsv">
           <button onClick={v.oBook}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
