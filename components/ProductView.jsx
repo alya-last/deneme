@@ -93,27 +93,49 @@ export default function ProductView() {
           {v.cur?.priced && (
             <>
               <div className="deal">
-                <div className="dprice">
-                  <s>{v.cur?.old}</s>
-                  <strong>{v.cur?.price}</strong>
-                  <span>%{v.cur?.off} indirim</span>
+                <div className="dl">
+                  <b>
+                    {"%"}
+                    {v.cur?.off}
+                  </b>
+                  <span>
+                    {"indirim"}
+                  </span>
+                </div>
+                <div className="dr2">
+                  <s>
+                    {v.cur?.old}
+                  </s>
+                  <strong>
+                    {v.cur?.price}
+                  </strong>
+                  <em>
+                    {"Yılbaşı ayrıcalığınız "}
+                    {v.cur?.save}
+                  </em>
                 </div>
                 <Countdown />
-                <button className="link" onClick={v.tRef}>
-                  {"İndirim bilgisi"}
-                </button>
+                <div className="df">
+                  <span>
+                    {"10–31 Aralık 2026"}
+                  </span>
+                  <button className="link" onClick={v.tRef}>
+                    {"İndirim bilgisi"}
+                  </button>
+                </div>
               </div>
               <div className="gift">
                 <img src="/img/ayna.jpg" alt="Led makyaj aynası" width="100" height="100" />
-                <p>
+                <div>
+                  <small>Hediye kampanyası · İkramımız</small>
                   <b>Özel Ayna Hediye</b>
-                  Her alışverişe led makyaj aynası ikramımız.
-                </p>
+                  <p>Tüm alışverişlerinizde ışıltınızı tamamlayacak led makyaj aynası hediye.</p>
+                </div>
               </div>
               {v.ref && (
                 <>
                   <p className="note">
-                    {"Kampanya 10–31 Aralık 2026 tarihlerinde geçerlidir. Üstü çizili tutar kampanya öncesi liste fiyatıdır. Yayında, indirimden önceki 10 günün en düşük fiyatı gösterilmelidir."}
+                    {"Üstü çizili tutar kampanya öncesi liste fiyatıdır. Yayında, indirimden önceki 10 günün en düşük fiyatı gösterilmelidir."}
                   </p>
                 </>
               )}
