@@ -109,8 +109,8 @@ export default function ProductView() {
                     {v.cur?.price}
                   </strong>
                   <em>
+                    {"Yılbaşı ayrıcalığınız "}
                     {v.cur?.save}
-                    {" cebinizde kalır"}
                   </em>
                 </div>
                 <div className="df">

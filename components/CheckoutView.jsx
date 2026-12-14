@@ -194,7 +194,7 @@ export default function CheckoutView() {
           ))}
           <div className="od-cut" aria-hidden="true" />
           <div className="kv"><span>Liste tutarı</span><span>{v.gross}</span></div>
-          <div className="kv red"><span>İndirim</span><span>−{v.saved}</span></div>
+          <div className="kv red"><span>Yılbaşı ayrıcalığı</span><span>−{v.saved}</span></div>
           <div className="kv tot"><span>Toplam</span><span>{v.total}</span></div>
           <p className="od-ready">Öngörülen gönderim <b>{v.ready}</b></p>
         </aside>

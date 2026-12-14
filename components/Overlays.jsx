@@ -139,7 +139,7 @@ export default function Overlays() {
                   <div className="drf">
                     <div className="kv red">
                       <span>
-                        {"Kazancınız"}
+                        {"Yılbaşı ayrıcalığı"}
                       </span>
                       <span>
                         {v.saved}
