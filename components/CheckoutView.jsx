@@ -5,8 +5,9 @@ import Timeline from '@/components/Timeline';
 import { useShop } from '@/components/ShopProvider';
 import { MONEY } from '@/lib/data';
 import { STORES } from '@/lib/stores';
+import { ILCELER } from '@/lib/ilceler';
 
-const IL = 'Adana,Adıyaman,Afyonkarahisar,Ağrı,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Aydın,Balıkesir,Bartın,Batman,Bayburt,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Çanakkale,Çankırı,Çorum,Denizli,Diyarbakır,Düzce,Edirne,Elazığ,Erzincan,Erzurum,Eskişehir,Gaziantep,Giresun,Gümüşhane,Hakkâri,Hatay,Iğdır,Isparta,İstanbul,İzmir,Kahramanmaraş,Karabük,Karaman,Kars,Kastamonu,Kayseri,Kilis,Kırıkkale,Kırklareli,Kırşehir,Kocaeli,Konya,Kütahya,Malatya,Manisa,Mardin,Mersin,Muğla,Muş,Nevşehir,Niğde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,Şanlıurfa,Şırnak,Tekirdağ,Tokat,Trabzon,Tunceli,Uşak,Van,Yalova,Yozgat,Zonguldak'.split(',');
+const IL = Object.keys(ILCELER);
 
 const EMPTY = {
   ad: '', soyad: '', tel: '', eposta: '',
@@ -17,6 +18,7 @@ const EMPTY = {
 const SAMPLE = { ...EMPTY, ad: 'Deniz', soyad: 'Örnek', tel: '0500 000 00 00', eposta: 'deniz@example.com', il: 'İstanbul', ilce: 'Şişli', mahalle: 'Örnek Mahallesi', adres: 'Deneme Sokak No: 1 Daire: 2', magaza: STORES[0].name };
 const STAGES = ['Teslimat', 'Ödeme', 'Onay'];
 
+const ELLE = 'Listede yok, elle yazacağım';
 const digits = t => t.replace(/\D/g, '');
 
 function check(f, pickup) {
@@ -33,7 +35,7 @@ function check(f, pickup) {
   }
   // adres: teslimat ya da fatura için gerekir
   need('il', 1, 'İl seçin');
-  need('ilce', 2, 'İlçe yazın');
+  if (!f.ilce.trim() || f.ilce === ELLE) e.ilce = 'İlçe seçin';
   need('mahalle', 2, 'Mahalle yazın');
   need('adres', 8, 'Cadde, sokak ve kapı numarasını yazın');
   if (f.posta && digits(f.posta).length !== 5) e.posta = 'Posta kodu 5 rakamdır';
@@ -93,7 +95,8 @@ export default function CheckoutView() {
   useEffect(() => { v.st1(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (name, value) => {
-    setForm(f => ({ ...f, [name]: value }));
+    // il değişince eski ilçe geçersiz kalır
+    setForm(f => ({ ...f, [name]: value, ...(name === 'il' && value !== f.il ? { ilce: '' } : {}) }));
     setErrors(e => ({ ...e, [name]: undefined }));
   };
   const toPayment = e => {
@@ -164,7 +167,9 @@ export default function CheckoutView() {
               <div className="od-fields">
                 {pickup && <Select label="Teslim alacağınız mağaza" name="magaza" wide options={STORES.filter(x => x.own).map(x => x.name)} {...fieldProps} />}
                 <Select label="İl" name="il" options={IL} {...fieldProps} />
-                <Field label="İlçe" name="ilce" auto="address-level2" {...fieldProps} />
+                {form.ilce === ELLE || (form.ilce && !ILCELER[form.il]?.includes(form.ilce))
+                  ? <Field label="İlçenizi yazın" name="ilce" auto="address-level2" {...fieldProps} form={{ ...form, ilce: form.ilce === ELLE ? '' : form.ilce }} />
+                  : <Select label={form.il ? 'İlçe' : 'İlçe (önce il seçin)'} name="ilce" options={form.il ? [...ILCELER[form.il], ELLE] : []} {...fieldProps} />}
                 <Field label="Mahalle" name="mahalle" auto="address-level3" {...fieldProps} />
                 <Field label="Posta kodu (isteğe bağlı)" name="posta" auto="postal-code" mode="numeric" max={5} {...fieldProps} />
                 <Field label="Cadde, sokak, bina ve daire no" name="adres" auto="street-address" wide area {...fieldProps} />
