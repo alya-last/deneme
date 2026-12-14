@@ -1,4 +1,5 @@
-import { STONES } from '@/lib/stones';
+import StoneArt from '@/components/StoneArt';
+import { PHOTOS, STONES } from '@/lib/stones';
 
 export default function StoneDetails({ product }) {
   const info = STONES[product.id];
@@ -16,13 +17,23 @@ export default function StoneDetails({ product }) {
           <div className="stone-grid">
             {info.stones.map(([name, count, carat, grade, cut]) => (
               <article key={name}>
-                <i aria-hidden="true" />
+                <StoneArt photo={PHOTOS[name]} name={name} />
                 <b>{name}</b>
                 <strong>{carat} <small>ct</small></strong>
                 <span>{[count && count + ' adet', cut, grade].filter(Boolean).join(' · ')}</span>
               </article>
             ))}
           </div>
+          {info.stones.some(([name]) => PHOTOS[name]) && (
+            <p className="stone-credit">
+              Fotoğraflar temsilidir, parçadaki taşın kendisi değildir. Wikimedia Commons:{' '}
+              {info.stones.filter(([name]) => PHOTOS[name]).map(([name]) => (
+                <a key={name} href={PHOTOS[name].page} target="_blank" rel="noopener">
+                  {name}: {PHOTOS[name].author}, {PHOTOS[name].license}
+                </a>
+              ))}
+            </p>
+          )}
           <p className="small">Değerler markanın ürün bilgisine dayanır ve yaklaşıktır. Sertifika için danışmanınıza başvurun.</p>
         </>
       ) : (
