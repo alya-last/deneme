@@ -565,3 +565,6 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 .vmod-wrap{background:none;min-height:0}
 .vmod-cta{width:100%;margin-top:10px}.vmod-n{display:block;margin-top:8px;font-style:normal;font-size:11px;color:var(--mut);text-align:center}
 .vmod p,.vmod-n{font-family:inherit}.vmod-head button:focus{outline:0}
+
+.vmod-box.wide{width:min(760px,100%)}.vmod-box.wide.vmod-box{width:min(760px,100%,calc((100dvh - 150px) * 16 / 9 + 24px))}
+.vmod video{display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:cover}

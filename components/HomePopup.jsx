@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import VideoModal from '@/components/VideoModal';
-import { MIRROR_VIDEO } from '@/components/MirrorGift';
 import { useShop } from '@/components/ShopProvider';
 
 // Site her açıldığında (sayfa yenilenince / yeni sekmede) bir kez açılır.
@@ -18,7 +17,7 @@ export default function HomePopup() {
   }, []);
   if (!open) return null;
   return (
-    <VideoModal id={MIRROR_VIDEO} title="%50 indirim · Hediye ayna" onClose={() => setOpen(false)}>
+    <VideoModal src="/video/kampanya.mp4" poster="/video/kampanya.jpg" title="%50 indirim" onClose={() => setOpen(false)}>
       <button type="button" className="btn solid vmod-cta" onClick={() => { setOpen(false); v.goSale(); }}>
         İndirimli ürünleri gör
       </button>
