@@ -2,6 +2,7 @@
 
 import { Fragment } from 'react';
 import Countdown from '@/components/Countdown';
+import HomePopup from '@/components/HomePopup';
 import { Gifts, Marrakech, SalsaShelf, Services, Showcase, Silver, Trust } from '@/components/HomeExtras';
 import { useShop } from '@/components/ShopProvider';
 import { css } from '@/lib/css';
@@ -10,6 +11,7 @@ export default function HomeView() {
   const v = useShop();
   return (
     <>
+      <HomePopup />
       <section className="mast">
         <button className="mast-img" onClick={v.goSale} aria-label="Tüm koleksiyonlarda %50 indirim, 10–31 Aralık 2026">
           <picture>

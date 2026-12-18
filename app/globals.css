@@ -561,3 +561,7 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 
 .fcredit{text-align:center;font-size:11px;color:#939597;padding:0 20px 14px}.fcredit summary{cursor:pointer;list-style:none;display:inline-block;padding:8px}.fcredit summary::-webkit-details-marker{display:none}
 .fcredit ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.fcredit a{color:inherit;overflow-wrap:anywhere}
+
+.vmod-wrap{background:none;min-height:0}
+.vmod-cta{width:100%;margin-top:10px}.vmod-n{display:block;margin-top:8px;font-style:normal;font-size:11px;color:var(--mut);text-align:center}
+.vmod p,.vmod-n{font-family:inherit}.vmod-head button:focus{outline:0}
