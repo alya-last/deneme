@@ -406,16 +406,18 @@ export default function Overlays() {
                 </button>
               </div>
               <div className="drb">
-                <p>
-                  {"Elinizdeki bir yüzüğü daireye yaklaştırın; iç çapı daireyle eşleşene kadar kaydırın."}
-                </p>
-                <div className="circ">
-                  <i style={css(v.circle)} />
-                </div>
-                <input type="range" min="14.8" max="19.7" step="0.1" value={v.mm ?? ''} onChange={v.onMm} aria-label="İç çap" />
+                <ol className="how">
+                  <li>{"Bir ip ya da kağıt şeridi, yüzüğü takacağınız parmağın en kalın yerine sarın."}</li>
+                  <li>{"Birleştiği yeri işaretleyip düz bir cetvelle milimetre cinsinden ölçün."}</li>
+                  <li>{"Aşağıya yazın; numaranız hesaplanır."}</li>
+                </ol>
+                <label className="cev">
+                  <span>{"Parmak çevresi (mm)"}</span>
+                  <input type="number" inputMode="decimal" min="40" max="75" step="0.5" value={v.mm} onChange={v.onMm} />
+                </label>
                 <div className="kv">
                   <span>
-                    {"İç çap "}
+                    {"Çevre "}
                     {v.mmText}
                   </span>
                   <b>
@@ -428,7 +430,7 @@ export default function Overlays() {
                   {" numarayı seç"}
                 </button>
                 <p className="small">
-                  {"Ekran ölçeği cihaza göre değişir; kesin ölçü için mağazada ölçtürmenizi öneririz."}
+                  {"Geniş modellerde ya da parmak eklemi kalınsa bir numara büyüğünü seçin. Kesin ölçü için mağazada ölçtürmenizi öneririz."}
                 </p>
                 <table>
                   <tbody>
@@ -437,7 +439,7 @@ export default function Overlays() {
                         {"Ölçü"}
                       </th>
                       <th>
-                        {"İç çap"}
+                        {"Çevre"}
                       </th>
                     </tr>
                     {(v.table || []).map((r, rIndex) => (
