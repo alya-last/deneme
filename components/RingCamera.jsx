@@ -63,6 +63,8 @@ export default function RingCamera({ onResult, onClose }) {
   const [msg, setMsg] = useState('');
   const [finger, setFinger] = useState('Yüzük parmağı');
   const [seen, setSeen] = useState(false);
+  const [kind, setKind] = useState('');
+  const copy = async () => { try { await navigator.clipboard.writeText(location.href); setMsg('Bağlantı kopyalandı. Safari ya da Chrome\'u açıp adres çubuğuna yapıştırın.'); } catch (_) { setMsg('Kopyalanamadı. Adres çubuğundaki bağlantıyı elle kopyalayın.'); } };
 
   const start = async () => {
     setMsg(''); setState('load');
@@ -92,8 +94,20 @@ export default function RingCamera({ onResult, onClose }) {
         };
         loop();
       } catch (e) {
-        setState('error');
-        setMsg(e && e.name === 'NotAllowedError' ? 'Kamera izni verilmedi. Tarayıcı ayarlarından izin verip tekrar deneyin ya da parmak çevrenizi elle girin.' : 'Kamera ya da ölçüm modeli açılamadı. Parmak çevrenizi elle girerek devam edebilirsiniz.');
+        setState('error'); setKind('');
+        const ua = navigator.userAgent || '';
+        const ios = /iPhone|iPad|iPod/i.test(ua);
+        const inApp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|TikTok|Twitter|MicroMessenger|Snapchat|Telegram|; wv\)|Claude/i.test(ua);
+        let perm = '';
+        try { perm = (await navigator.permissions.query({ name: 'camera' })).state; } catch (_) {}
+        if (!window.isSecureContext) setMsg('Kamera yalnızca güvenli (https) bağlantıda açılır.');
+        else if (e && e.name === 'NotFoundError') setMsg('Bu cihazda kamera bulunamadı. Parmak çevrenizi elle girebilirsiniz.');
+        else if (inApp && e && e.name === 'NotAllowedError') { setKind('inapp'); setMsg('Bu uygulamanın içindeki tarayıcı kamerayı açmanıza izin vermiyor. Bağlantıyı kopyalayıp Safari ya da Chrome\'da açın.'); }
+        else if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) {
+          setMsg(ios
+            ? 'Kamera izni kapalı. Adres çubuğundaki "aA" simgesine dokunun, "Web Sitesi Ayarları"nda Kamera\'yı "Sor" ya da "İzin Ver" yapın, sayfayı yenileyip tekrar deneyin. Olmazsa Ayarlar > Safari > Kamera bölümünden de açabilirsiniz.'
+            : 'Kamera izni kapalı. Adres çubuğunun solundaki simgeye dokunun, "İzinler" ya da "Site ayarları"nda Kamera\'yı "İzin ver" yapın, sayfayı yenileyip tekrar deneyin.');
+        } else setMsg('Kamera ya da ölçüm modeli açılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin ya da parmak çevrenizi elle girin.');
       }
     }
   };
@@ -120,7 +134,8 @@ export default function RingCamera({ onResult, onClose }) {
       {state === 'idle' || state === 'error' ? (
         <>
           {state === 'error' && <p className="rcam-e">{msg}</p>}
-          <button type="button" className="btn solid" onClick={start}>{state === 'error' ? 'Tekrar dene' : 'Kamerayı aç'}</button>
+          {kind === 'inapp' && <button type="button" className="btn solid" onClick={copy}>Bağlantıyı kopyala</button>}
+          <button type="button" className={'btn' + (kind === 'inapp' ? '' : ' solid')} onClick={start}>{state === 'error' ? 'Tekrar dene' : 'Kamerayı aç'}</button>
         </>
       ) : (
         <>
