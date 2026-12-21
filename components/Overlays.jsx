@@ -1,6 +1,7 @@
 'use client';
 
-import { Fragment } from 'react';
+import { Fragment, useEffect, useState } from 'react';
+import RingCamera from '@/components/RingCamera';
 import { COLLECTIONS } from '@/lib/collections';
 import StoreFinder from '@/components/StoreFinder';
 import { useShop } from '@/components/ShopProvider';
@@ -8,6 +9,8 @@ import { css } from '@/lib/css';
 
 export default function Overlays() {
   const v = useShop();
+  const [cam, setCam] = useState(false);
+  useEffect(() => { if (!v.vSize) setCam(false); }, [v.vSize]);
   return (
     <>
       {v.vBag && (
@@ -411,6 +414,11 @@ export default function Overlays() {
                   <li>{"Birleştiği yeri işaretleyip düz bir cetvelle milimetre cinsinden ölçün."}</li>
                   <li>{"Aşağıya yazın; numaranız hesaplanır."}</li>
                 </ol>
+                {cam ? (
+                  <RingCamera onResult={(c) => { v.onMm({ target: { value: c } }); setCam(false); }} onClose={() => setCam(false)} />
+                ) : (
+                  <button className="btn camb" onClick={() => setCam(true)}>{"Kamerayla ölç (beta)"}</button>
+                )}
                 <label className="cev">
                   <span>{"Parmak çevresi (mm)"}</span>
                   <input type="number" inputMode="decimal" min="40" max="75" step="0.5" value={v.mm} onChange={v.onMm} />

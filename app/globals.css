@@ -571,3 +571,10 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 
 .how{margin:0 0 14px;padding-left:20px;font-size:13px;line-height:1.55;color:var(--mut)}.how li+li{margin-top:4px}
 .cev{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;font-size:13px}.cev input{width:110px;height:48px;border:1px solid var(--line);padding:0 12px;font:inherit;font-size:16px;text-align:center;background:#fff;color:inherit}
+
+.camb{width:100%;margin:0 0 14px}
+.rcam{margin:0 0 14px;display:flex;flex-direction:column;gap:10px}.rcam-h{margin:0;font-size:13px;line-height:1.5;color:var(--mut)}
+.rcam-v{position:relative;background:#000;aspect-ratio:16/10;overflow:hidden}.rcam-v canvas{width:100%;height:100%;object-fit:cover;display:block}.rcam-v video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.rcam-l{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
+.rcam-s{margin:0;font-size:12px;color:var(--mut);min-height:16px}.rcam-e{margin:0;font-size:13px;color:#8a2a2a;line-height:1.5}
+.rcam select{height:44px;border:1px solid var(--line);padding:0 10px;font:inherit;background:#fff;color:inherit}.rcam .btn:disabled{opacity:.45}
