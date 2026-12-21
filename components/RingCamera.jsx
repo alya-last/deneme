@@ -48,8 +48,8 @@ function guide(pts, idx, c, g, r, prev) {
   if (lum < 70) return { ok: false, text: 'Işık yetersiz. Daha aydınlık bir yere geçin.' };
   if (lum > 238) return { ok: false, text: 'Işık çok parlak, yansıma var. Gölgeli bir yere geçin.' };
   const mv = prev ? Math.hypot((pts[9].x - prev.x) * W, (pts[9].y - prev.y) * H) : 99;
-  if (mv > W * 0.006) return { ok: false, text: 'Sabit tutun…' };
-  return { ok: true, text: 'Harika, sabit tutun. Ölçülüyor…' };
+  if (mv > W * 0.02) return { ok: false, text: 'Sabit tutun…' };
+  return { ok: true, text: 'Harika, ölçülüyor… elinizi oynatmayın' };
 }
 
 function ycc(c) {
@@ -72,7 +72,7 @@ function measure(data, w, h, a, b, pxPerMm) {
     const ref = [sy / n, sb / n, sr / n];
     const edge = (dir) => {
       let miss = 0;
-      for (let s = 3; s < len * 0.8; s += 0.5) {
+      for (let s = 5.5 * pxPerMm; s < 16 * pxPerMm; s += 0.5) {
         const x = cx + nx * s * dir, y = cy + ny * s * dir;
         if (x < 1 || y < 1 || x > w - 2 || y > h - 2) return null;
         const c = ycc(px(x, y));
@@ -82,7 +82,7 @@ function measure(data, w, h, a, b, pxPerMm) {
       return null;
     };
     const e1 = edge(1), e2 = edge(-1);
-    if (e1 && e2) { widths.push(e1 + e2); segs.push([cx + nx * e1, cy + ny * e1, cx - nx * e2, cy - ny * e2]); }
+    if (e1 && e2 && (e1 + e2) / pxPerMm >= 11 && (e1 + e2) / pxPerMm <= 30) { widths.push(e1 + e2); segs.push([cx + nx * e1, cy + ny * e1, cx - nx * e2, cy - ny * e2]); }
   }
   if (!widths.length) return null;
   const sorted = [...widths].sort((p, q) => p - q);
@@ -111,6 +111,8 @@ export default function RingCamera({ onResult, onClose }) {
   const hintRef = useRef({ ok: false, text: '' });
   const okRef = useRef(0);
   const takeRef = useRef(null);
+  const bufRef = useRef([]);
+  const lastM = useRef(null);
   const [hint, setHint] = useState({ ok: false, text: '' });
   const copy = async () => { try { await navigator.clipboard.writeText(location.href); setMsg('Bağlantı kopyalandı. Safari ya da Chrome\'u açıp adres çubuğuna yapıştırın.'); } catch (_) { setMsg('Kopyalanamadı. Adres çubuğundaki bağlantıyı elle kopyalayın.'); } };
 
@@ -141,7 +143,21 @@ export default function RingCamera({ onResult, onClose }) {
           if (gd.text !== hintRef.current.text || gd.ok !== hintRef.current.ok) { hintRef.current = gd; setHint(gd); }
           okRef.current = gd.ok ? okRef.current + 1 : 0;
           g.lineWidth = Math.max(3, c.width / 250); g.strokeStyle = gd.ok ? '#6fcf8e' : '#fff'; g.setLineDash([14, 10]); g.strokeRect(r.x, r.y, r.w, r.h);
-          if (okRef.current === 18) { okRef.current = 0; takeRef.current?.(); return; }
+          if (gd.ok) {
+            const m = measure(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, live.current[FINGERS[fingerRef.current][0]], live.current[FINGERS[fingerRef.current][1]], r.w / CARD_MM);
+            if (m) { bufRef.current.push(m); lastM.current = m; }
+            if (bufRef.current.length >= 12) {
+              const ws = bufRef.current.map((x) => x.wmm).sort((p, q) => p - q);
+              const wmm = ws[Math.floor(ws.length / 2)];
+              const fin = { wmm, circ: wmm * CIRC_K, segs: lastM.current.segs };
+              bufRef.current = [];
+              g.strokeStyle = '#d7b46a'; g.lineWidth = Math.max(3, c.width / 300); g.setLineDash([]);
+              for (const s of fin.segs) { g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(s[2], s[3]); g.stroke(); }
+              if (fin.circ >= 40 && fin.circ <= 75) { onResult(Math.round(fin.circ * 2) / 2); } else { setRes(fin); }
+              return;
+            }
+          }
+          if (!live.current) bufRef.current = [];
           if (live.current) { g.fillStyle = '#d7b46a'; for (const p of live.current) { g.beginPath(); g.arc(p.x * c.width, p.y * c.height, c.width / 160, 0, 7); g.fill(); } }
           raf.current = requestAnimationFrame(loop);
         };
@@ -187,7 +203,7 @@ export default function RingCamera({ onResult, onClose }) {
     setRes(m || { none: true });
   };
   takeRef.current = take;
-  const retake = () => { setRes(null); setMsg(''); okRef.current = 0; loopRef.current?.(); };
+  const retake = () => { setRes(null); setMsg(''); okRef.current = 0; bufRef.current = []; loopRef.current?.(); };
 
   return (
     <div className="rcam">
