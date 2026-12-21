@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { STONES } from '@/lib/stones';
 import { byId } from '@/lib/data';
+import { imageUrl, loadCutout } from '@/lib/tryon-photo';
 import { drawRing, drawNecklace, metalFor, stoneFor } from '@/lib/tryon-draw';
 
 // Kamerayla sanal deneme (beta): yüzük için el, kolye için omuz/boyun takibi (Google MediaPipe, tarayıcıda çalışır).
@@ -56,7 +57,8 @@ function TryModal({ product, kind, onClose }) {
   const [msg, setMsg] = useState('');
   const [hint, setHint] = useState('');
   const info = STONES[product.id];
-  const look = useRef({ metal: metalFor(product, info), stone: stoneFor(info) });
+  const look = useRef({ metal: metalFor(product, info), stone: stoneFor(info), adj: { s: 1, o: 0 }, light: 1 });
+  const frames = useRef(0);
 
   useEffect(() => {
     alive.current = true;
@@ -69,9 +71,11 @@ function TryModal({ product, kind, onClose }) {
     };
   }, [onClose]);
 
+  // Uyarlanır yumuşatma: dururken sabit, hızlı hareket ederken gecikmesiz.
   const smooth = (L) => L.map((p, i) => {
     const o = sm.current[i] || { x: p.x, y: p.y };
-    o.x += (p.x - o.x) * 0.55; o.y += (p.y - o.y) * 0.55; sm.current[i] = o;
+    const a = Math.min(0.9, 0.18 + Math.hypot(p.x - o.x, p.y - o.y) * 28);
+    o.x += (p.x - o.x) * a; o.y += (p.y - o.y) * a; sm.current[i] = o;
     return { x: o.x, y: o.y, visibility: p.visibility };
   });
 
@@ -88,13 +92,14 @@ function TryModal({ product, kind, onClose }) {
       lm.current = kind === 'ring'
         ? await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: HAND }, runningMode: 'VIDEO', numHands: 1 })
         : await PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: POSE }, runningMode: 'VIDEO', numPoses: 1 });
+      try { const u = imageUrl(byId(product.id)); look.current.cut = u ? await loadCutout(u, kind === 'ring' ? 'ring' : 'pendant') : null; } catch (_) { look.current.cut = null; }
       if (!alive.current) return;
       setState('ready');
       const loop = () => {
         const c = canvas.current;
         if (!c || !v.videoWidth) { raf.current = requestAnimationFrame(loop); return; }
         if (c.width !== v.videoWidth) { c.width = v.videoWidth; c.height = v.videoHeight; }
-        const g = c.getContext('2d');
+        const g = c.getContext('2d', { willReadFrequently: true });
         const res = lm.current.detectForVideo(v, performance.now());
         const L = res.landmarks?.[0];
         g.save(); g.translate(c.width, 0); g.scale(-1, 1); // ayna görüntüsü (selfie)
@@ -104,6 +109,15 @@ function TryModal({ product, kind, onClose }) {
         else if (kind === 'neck' && ((L[11].visibility ?? 1) < 0.5 || (L[12].visibility ?? 1) < 0.5)) h = 'Omuzlarınız görünsün, telefonu biraz uzaklaştırın.';
         else {
           const S = smooth(L);
+          if (frames.current++ % 8 === 0) {
+            const px = kind === 'ring' ? S[13] : { x: (S[11].x + S[12].x) / 2, y: (S[11].y + S[12].y) / 2 };
+            const sx = Math.round(c.width - px.x * c.width) - 7, sy = Math.round(px.y * c.height) - 7;
+            if (sx > 0 && sy > 0 && sx < c.width - 14 && sy < c.height - 14) {
+              const d = g.getImageData(sx, sy, 14, 14).data; let s = 0;
+              for (let k = 0; k < d.length; k += 4) s += 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
+              look.current.light = Math.max(0.55, Math.min(1.12, s / (d.length / 4) / 150));
+            }
+          }
           if (kind === 'ring') drawRing(g, S, c.width, c.height, look.current); else drawNecklace(g, S, c.width, c.height, look.current);
         }
         g.restore();
@@ -113,6 +127,8 @@ function TryModal({ product, kind, onClose }) {
       loop();
     } catch (e) { setState('error'); setMsg(camMessage(e)); }
   };
+
+  const adj = (k, d) => { const a = look.current.adj; a[k] = k === 's' ? Math.max(0.5, Math.min(2, a[k] + d)) : Math.max(-4, Math.min(4, a[k] + d)); };
 
   const save = () => {
     const c = canvas.current; if (!c) return;
@@ -146,8 +162,18 @@ function TryModal({ product, kind, onClose }) {
             {state === 'ready' && hint && <p className="tmod-h" aria-live="polite">{hint}</p>}
           </div>
         )}
+        {state === 'ready' && (
+          <div className="tmod-adj">
+            <span>Boyut</span>
+            <button type="button" onClick={() => adj('s', -0.1)} aria-label="Küçült">−</button>
+            <button type="button" onClick={() => adj('s', 0.1)} aria-label="Büyüt">+</button>
+            <span>Konum</span>
+            <button type="button" onClick={() => adj('o', -1)} aria-label="Yukarı">↑</button>
+            <button type="button" onClick={() => adj('o', 1)} aria-label="Aşağı">↓</button>
+          </div>
+        )}
         {state === 'ready' && <button type="button" className="btn solid tmod-s" onClick={save}>Fotoğrafı kaydet</button>}
-        <p className="tmod-n">Temsili görünümdür: parçanın gerçek tasarımı, ölçüsü ve renkleri farklı olabilir.</p>
+        <p className="tmod-n">Temsili görünümdür: parçanın gerçek ölçüsü ve duruşu farklı olabilir.</p>
       </div>
     </div>,
     document.body
