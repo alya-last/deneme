@@ -583,3 +583,12 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 .rcam-v{aspect-ratio:auto}.rcam-v canvas{width:100%;height:auto;max-height:64dvh;object-fit:contain;display:block;margin:0 auto}
 
 .rcam-how svg{display:block;width:100%;height:auto;margin-bottom:10px}.rcam-how ol{margin:0 0 6px;padding-left:20px;font-size:13px;line-height:1.55;color:var(--mut)}.rcam-how li+li{margin-top:4px}
+
+.tryon{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;width:100%;margin:0 0 12px;padding:14px 16px;border:1px solid var(--line);background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tryon svg{grid-row:1/3;width:26px;height:26px}.tryon span{font-weight:500;font-size:14px;letter-spacing:.04em}.tryon small{font-size:12px;color:var(--mut)}
+.tmod-wrap{background:none;min-height:0}.tmod{position:fixed;inset:0;z-index:10000;background:#141112;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 12px 14px;overflow:auto}
+.tmod-head{width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between}.tmod-head b{font-family:var(--serif);font-weight:500;font-size:18px}.tmod-head button{width:44px;height:44px;border:0;background:none;color:#fff;font-size:18px;cursor:pointer;margin-right:-10px}
+.tmod-in{width:100%;max-width:520px;margin:auto 0;display:flex;flex-direction:column;gap:14px;text-align:center}.tmod-t{margin:0;font-size:14px;line-height:1.55;color:#d8d3cf}
+.tmod-v{position:relative;width:100%;max-width:520px;background:#000}.tmod-v canvas{display:block;width:100%;height:auto;max-height:70dvh;object-fit:contain;margin:0 auto}.tmod-v video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.tmod-h{position:absolute;left:10px;right:10px;bottom:10px;margin:0;padding:10px 12px;background:rgba(20,17,18,.82);font-size:13px;text-align:center}
+.tmod-s{width:100%;max-width:520px}.tmod-n{margin:0;max-width:520px;font-size:11px;color:#939597;text-align:center}.tmod .rcam-e{color:#ffb4b4}

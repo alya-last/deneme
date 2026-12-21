@@ -5,6 +5,7 @@ import StoneDetails from '@/components/StoneDetails';
 import Countdown from '@/components/Countdown';
 import StoreFinder from '@/components/StoreFinder';
 import MirrorGift from '@/components/MirrorGift';
+import TryOn from '@/components/TryOn';
 import { useShop } from '@/components/ShopProvider';
 import { css } from '@/lib/css';
 
@@ -223,6 +224,7 @@ export default function ProductView() {
                   {"Hemen al"}
                 </button>
               </div>
+              <TryOn product={v.cur} />
               <MirrorGift />
               {v.plans.length > 0 && (
                 <div className="inst">

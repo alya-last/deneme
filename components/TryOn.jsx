@@ -1,0 +1,155 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { STONES } from '@/lib/stones';
+import { byId } from '@/lib/data';
+import { drawRing, drawNecklace, metalFor, stoneFor } from '@/lib/tryon-draw';
+
+// Kamerayla sanal deneme (beta): yüzük için el, kolye için omuz/boyun takibi (Google MediaPipe, tarayıcıda çalışır).
+const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm';
+const HAND = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const POSE = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+
+function camMessage(e) {
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/i.test(ua);
+  const inApp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|TikTok|Twitter|MicroMessenger|Snapchat|Telegram|; wv\)|Claude/i.test(ua);
+  if (!window.isSecureContext) return 'Kamera yalnızca güvenli (https) bağlantıda açılır.';
+  if (e && e.name === 'NotFoundError') return 'Bu cihazda kamera bulunamadı.';
+  if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) {
+    if (inApp) return 'Bu uygulamanın içindeki tarayıcı kamerayı açmanıza izin vermiyor. Bağlantıyı kopyalayıp Safari ya da Chrome\'da açın.';
+    return ios
+      ? 'Kamera izni kapalı. Adres çubuğundaki "aA" simgesine dokunun, "Web Sitesi Ayarları"nda Kamera\'yı "İzin Ver" yapın, sayfayı yenileyip tekrar deneyin.'
+      : 'Kamera izni kapalı. Adres çubuğunun solundaki simgeye dokunun, "Site ayarları"nda Kamera\'yı "İzin ver" yapın, sayfayı yenileyip tekrar deneyin.';
+  }
+  return 'Kamera ya da model açılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.';
+}
+
+export default function TryOn({ product }) {
+  const cat = product && byId(product.id)?.cat;
+  const kind = cat === 'ring' ? 'ring' : cat === 'neck' ? 'neck' : null;
+  const [open, setOpen] = useState(false);
+  if (!kind) return null;
+  return (
+    <>
+      <button type="button" className="tryon" onClick={() => setOpen(true)} aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 8h3l1.500-2h7L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.500" /></svg>
+        <span>{kind === 'ring' ? 'Parmağında dene' : 'Boynunda dene'}</span>
+        <small>Kamerayla sanal deneme</small>
+      </button>
+      {open && <TryModal product={product} kind={kind} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function TryModal({ product, kind, onClose }) {
+  const video = useRef(null);
+  const canvas = useRef(null);
+  const lm = useRef(null);
+  const raf = useRef(0);
+  const stream = useRef(null);
+  const alive = useRef(true);
+  const sm = useRef({});
+  const hintRef = useRef('');
+  const [state, setState] = useState('idle');
+  const [msg, setMsg] = useState('');
+  const [hint, setHint] = useState('');
+  const info = STONES[product.id];
+  const look = useRef({ metal: metalFor(product, info), stone: stoneFor(info) });
+
+  useEffect(() => {
+    alive.current = true;
+    const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    const key = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', key);
+    return () => {
+      alive.current = false; cancelAnimationFrame(raf.current); stream.current?.getTracks().forEach((x) => x.stop()); lm.current?.close?.();
+      document.body.style.overflow = prev; window.removeEventListener('keydown', key);
+    };
+  }, [onClose]);
+
+  const smooth = (L) => L.map((p, i) => {
+    const o = sm.current[i] || { x: p.x, y: p.y };
+    o.x += (p.x - o.x) * 0.55; o.y += (p.y - o.y) * 0.55; sm.current[i] = o;
+    return { x: o.x, y: o.y, visibility: p.visibility };
+  });
+
+  const start = async () => {
+    setMsg(''); setState('load');
+    cancelAnimationFrame(raf.current); stream.current?.getTracks().forEach((x) => x.stop());
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('cam');
+      stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'user' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      await new Promise((r) => requestAnimationFrame(r));
+      const v = video.current; v.srcObject = stream.current; v.setAttribute('playsinline', ''); v.muted = true; await v.play();
+      const { FilesetResolver, HandLandmarker, PoseLandmarker } = await import('@mediapipe/tasks-vision');
+      const fs = await FilesetResolver.forVisionTasks(WASM);
+      lm.current = kind === 'ring'
+        ? await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: HAND }, runningMode: 'VIDEO', numHands: 1 })
+        : await PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: POSE }, runningMode: 'VIDEO', numPoses: 1 });
+      if (!alive.current) return;
+      setState('ready');
+      const loop = () => {
+        const c = canvas.current;
+        if (!c || !v.videoWidth) { raf.current = requestAnimationFrame(loop); return; }
+        if (c.width !== v.videoWidth) { c.width = v.videoWidth; c.height = v.videoHeight; }
+        const g = c.getContext('2d');
+        const res = lm.current.detectForVideo(v, performance.now());
+        const L = res.landmarks?.[0];
+        g.save(); g.translate(c.width, 0); g.scale(-1, 1); // ayna görüntüsü (selfie)
+        g.drawImage(v, 0, 0);
+        let h = '';
+        if (!L) h = kind === 'ring' ? 'Elinizin arkasını kameraya gösterin, parmaklar açık.' : 'Omuzlarınız ve boynunuz görünsün, telefonu biraz uzaklaştırın.';
+        else if (kind === 'neck' && ((L[11].visibility ?? 1) < 0.5 || (L[12].visibility ?? 1) < 0.5)) h = 'Omuzlarınız görünsün, telefonu biraz uzaklaştırın.';
+        else {
+          const S = smooth(L);
+          if (kind === 'ring') drawRing(g, S, c.width, c.height, look.current); else drawNecklace(g, S, c.width, c.height, look.current);
+        }
+        g.restore();
+        if (h !== hintRef.current) { hintRef.current = h; setHint(h); }
+        raf.current = requestAnimationFrame(loop);
+      };
+      loop();
+    } catch (e) { setState('error'); setMsg(camMessage(e)); }
+  };
+
+  const save = () => {
+    const c = canvas.current; if (!c) return;
+    c.toBlob(async (blob) => {
+      if (!blob) return;
+      const file = new File([blob], 'roberto-bravo-deneme.png', { type: 'image/png' });
+      try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (_) { return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }, 'image/png');
+  };
+
+  return createPortal(
+    <div className="app tmod-wrap">
+      <div className="tmod" role="dialog" aria-modal="true" aria-label={product.name}>
+        <div className="tmod-head">
+          <b>{product.name}</b>
+          <button type="button" onClick={onClose} aria-label="Kapat">✕</button>
+        </div>
+        {state === 'idle' || state === 'error' ? (
+          <div className="tmod-in">
+            {state === 'error' && <p className="rcam-e">{msg}</p>}
+            <p className="tmod-t">{kind === 'ring' ? 'Elinizin arkasını ön kameraya gösterin; yüzük, yüzük parmağınıza yerleşir.' : 'Ön kamerada omuzlarınız ve boynunuz görünsün; kolye boynunuza yerleşir.'}</p>
+            <button type="button" className="btn solid" onClick={start}>{state === 'error' ? 'Tekrar dene' : 'Kamerayı aç'}</button>
+          </div>
+        ) : (
+          <div className="tmod-v">
+            <canvas ref={canvas} />
+            <video ref={video} playsInline muted />
+            {state === 'load' && <span className="rcam-l">Yükleniyor…</span>}
+            {state === 'ready' && hint && <p className="tmod-h" aria-live="polite">{hint}</p>}
+          </div>
+        )}
+        {state === 'ready' && <button type="button" className="btn solid tmod-s" onClick={save}>Fotoğrafı kaydet</button>}
+        <p className="tmod-n">Temsili görünümdür: parçanın gerçek tasarımı, ölçüsü ve renkleri farklı olabilir.</p>
+      </div>
+    </div>,
+    document.body
+  );
+}
