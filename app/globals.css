@@ -578,3 +578,6 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 .rcam-l{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
 .rcam-s{margin:0;font-size:12px;color:var(--mut);min-height:16px}.rcam-e{margin:0;font-size:13px;color:#8a2a2a;line-height:1.5}
 .rcam select{height:44px;border:1px solid var(--line);padding:0 10px;font:inherit;background:#fff;color:inherit}.rcam .btn:disabled{opacity:.45}
+
+.rcam-g{margin:0;padding:12px 14px;background:#231f20;color:#fff;font-size:14px;line-height:1.4;text-align:center;min-height:46px;display:flex;align-items:center;justify-content:center}.rcam-g.ok{background:#1f6b3c}
+.rcam-v{aspect-ratio:auto}.rcam-v canvas{width:100%;height:auto;max-height:64dvh;object-fit:contain;display:block;margin:0 auto}

@@ -14,8 +14,42 @@ const CIRC_K = 3.0; // genişlikten çevreye çarpan (kalibrasyon sabiti; gerçe
 const FINGERS = { 'Yüzük parmağı': [13, 14], 'Orta parmak': [9, 10], 'İşaret parmağı': [5, 6], 'Serçe parmak': [17, 18] };
 
 function frameRect(w, h) {
-  const cw = w * 0.5; const ch = (cw * CARD_H) / CARD_MM;
-  return { x: (w - cw) / 2, y: h - ch - h * 0.06, w: cw, h: ch };
+  // Kart küçük tutulur ki elin tamamı görüntüye sığsın (el boyu ≈ kart genişliğinin 2,2 katı).
+  const cw = 0.32 * Math.min(w, h * 0.5625); const ch = (cw * CARD_H) / CARD_MM;
+  return { x: (w - cw) / 2, y: h - ch - h * 0.05, w: cw, h: ch };
+}
+
+// Canlı yönlendirme: elin konumu, mesafe, parmak aralığı, ışık ve sabitlik.
+// Döner: { ok, text }. Kart çerçeveye oturuyorsa avuç genişliği makul çıkar; çıkmıyorsa mesafe yanlıştır.
+function guide(pts, idx, c, g, r, prev) {
+  if (!pts) return { ok: false, text: 'Elinizi kameraya açık ve düz tutun.' };
+  const W = c.width, H = c.height;
+  const out = pts.some((p) => p.x < 0.03 || p.x > 0.97 || p.y < 0.03 || p.y > 0.97);
+  if (out) return { ok: false, text: 'Elinizin tamamı görünmüyor. Telefonu biraz uzaklaştırın.' };
+  const cxn = pts[9].x, cyn = pts[9].y;
+  if (cxn < 0.3) return { ok: false, text: 'Elinizi sağa kaydırın →' };
+  if (cxn > 0.7) return { ok: false, text: '← Elinizi sola kaydırın' };
+  const fr = { x0: r.x / W, x1: (r.x + r.w) / W, y0: r.y / H };
+  if (pts.some((p) => p.y > fr.y0 - 0.01 && p.x > fr.x0 - 0.02 && p.x < fr.x1 + 0.02)) return { ok: false, text: 'Elinizi yukarı kaydırın ↑ kartın üstüne taşmasın.' };
+  const [a, b] = idx;
+  const dx = (pts[b].x - pts[a].x) * W, dy = (pts[b].y - pts[a].y) * H;
+  const ang = Math.abs(Math.atan2(dx, -dy) * 180 / Math.PI);
+  if (ang > 22) return { ok: false, text: 'Elinizi dik tutun, parmaklar yukarı baksın.' };
+  const tips = [8, 12, 16, 20].map((k) => pts[k]);
+  const gap = Math.min(...[0, 1, 2].map((k) => Math.hypot((tips[k + 1].x - tips[k].x) * W, (tips[k + 1].y - tips[k].y) * H)));
+  const palm = Math.hypot((pts[5].x - pts[17].x) * W, (pts[5].y - pts[17].y) * H);
+  if (gap < palm * 0.14) return { ok: false, text: 'Parmaklarınızı biraz aralayın.' };
+  const mm = palm / (r.w / CARD_MM);
+  if (mm < 58) return { ok: false, text: 'Telefonu elinize yaklaştırın ↓ kart çerçeveyi doldursun.' };
+  if (mm > 98) return { ok: false, text: 'Telefonu uzaklaştırın ↑ kart çerçeveye sığsın.' };
+  const d = g.getImageData(Math.max(0, Math.round(pts[9].x * W) - 6), Math.max(0, Math.round(pts[9].y * H) - 6), 12, 12).data;
+  let s = 0; for (let k = 0; k < d.length; k += 4) s += 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
+  const lum = s / (d.length / 4);
+  if (lum < 70) return { ok: false, text: 'Işık yetersiz. Daha aydınlık bir yere geçin.' };
+  if (lum > 238) return { ok: false, text: 'Işık çok parlak, yansıma var. Gölgeli bir yere geçin.' };
+  const mv = prev ? Math.hypot((pts[9].x - prev.x) * W, (pts[9].y - prev.y) * H) : 99;
+  if (mv > W * 0.006) return { ok: false, text: 'Sabit tutun…' };
+  return { ok: true, text: 'Harika, sabit tutun. Ölçülüyor…' };
 }
 
 function ycc(c) {
@@ -72,6 +106,12 @@ export default function RingCamera({ onResult, onClose }) {
   const [kind, setKind] = useState('');
   const [res, setRes] = useState(null);
   const loopRef = useRef(null);
+  const fingerRef = useRef('Yüzük parmağı');
+  const lastRef = useRef(null);
+  const hintRef = useRef({ ok: false, text: '' });
+  const okRef = useRef(0);
+  const takeRef = useRef(null);
+  const [hint, setHint] = useState({ ok: false, text: '' });
   const copy = async () => { try { await navigator.clipboard.writeText(location.href); setMsg('Bağlantı kopyalandı. Safari ya da Chrome\'u açıp adres çubuğuna yapıştırın.'); } catch (_) { setMsg('Kopyalanamadı. Adres çubuğundaki bağlantıyı elle kopyalayın.'); } };
 
   const start = async () => {
@@ -90,13 +130,18 @@ export default function RingCamera({ onResult, onClose }) {
         setState('ready');
         const loop = () => {
           const c = canvas.current; if (!c || !v.videoWidth) { raf.current = requestAnimationFrame(loop); return; }
-          c.width = v.videoWidth; c.height = v.videoHeight;
+          if (c.width !== v.videoWidth) { c.width = v.videoWidth; c.height = v.videoHeight; }
           const g = c.getContext('2d', { willReadFrequently: true });
           g.drawImage(v, 0, 0);
           const res = lm.current.detectForVideo(v, performance.now());
           live.current = res.landmarks?.[0] || null; setSeen(!!live.current);
           const r = frameRect(c.width, c.height);
-          g.lineWidth = Math.max(3, c.width / 250); g.strokeStyle = '#fff'; g.setLineDash([14, 10]); g.strokeRect(r.x, r.y, r.w, r.h);
+          const gd = guide(live.current, FINGERS[fingerRef.current], c, g, r, lastRef.current);
+          lastRef.current = live.current ? { x: live.current[9].x, y: live.current[9].y } : null;
+          if (gd.text !== hintRef.current.text || gd.ok !== hintRef.current.ok) { hintRef.current = gd; setHint(gd); }
+          okRef.current = gd.ok ? okRef.current + 1 : 0;
+          g.lineWidth = Math.max(3, c.width / 250); g.strokeStyle = gd.ok ? '#6fcf8e' : '#fff'; g.setLineDash([14, 10]); g.strokeRect(r.x, r.y, r.w, r.h);
+          if (okRef.current === 18) { okRef.current = 0; takeRef.current?.(); return; }
           if (live.current) { g.fillStyle = '#d7b46a'; for (const p of live.current) { g.beginPath(); g.arc(p.x * c.width, p.y * c.height, c.width / 160, 0, 7); g.fill(); } }
           raf.current = requestAnimationFrame(loop);
         };
@@ -141,7 +186,8 @@ export default function RingCamera({ onResult, onClose }) {
     setMsg('');
     setRes(m || { none: true });
   };
-  const retake = () => { setRes(null); setMsg(''); loopRef.current?.(); };
+  takeRef.current = take;
+  const retake = () => { setRes(null); setMsg(''); okRef.current = 0; loopRef.current?.(); };
 
   return (
     <div className="rcam">
@@ -161,7 +207,7 @@ export default function RingCamera({ onResult, onClose }) {
           </div>
           <label className="cev">
             <span>Ölçülecek parmak</span>
-            <select value={finger} onChange={(e) => setFinger(e.target.value)}>{Object.keys(FINGERS).map((f) => <option key={f}>{f}</option>)}</select>
+            <select value={finger} onChange={(e) => { fingerRef.current = e.target.value; setFinger(e.target.value); }}>{Object.keys(FINGERS).map((f) => <option key={f}>{f}</option>)}</select>
           </label>
           {res ? (
             <>
@@ -173,12 +219,12 @@ export default function RingCamera({ onResult, onClose }) {
               {!res.none && res.circ >= 40 && res.circ <= 75 && (
                 <button type="button" className="btn solid" onClick={() => onResult(Math.round(res.circ * 2) / 2)}>Evet, bu ölçüyü kullan</button>
               )}
-              {!res.none && !(res.circ >= 40 && res.circ <= 75) && <p className="rcam-e">Sonuç beklenen aralığın dışında kaldı. Kart çerçeveye tam otursa ve parmak kartla aynı yükseklikte olsa tekrar çekin.</p>}
+              {!res.none && !(res.circ >= 40 && res.circ <= 75) && <p className="rcam-e">Ölçü mantıklı çıkmadı. Yeniden çekin; ekrandaki yönlendirme yeşile dönene kadar bekleyin.</p>}
               <button type="button" className="btn" onClick={retake}>Yeniden çek</button>
             </>
           ) : (
             <>
-              <p className="rcam-s">{state === 'ready' ? (seen ? 'El bulundu.' : 'El aranıyor…') : ''}</p>
+              <p className={'rcam-g' + (hint.ok ? ' ok' : '')} aria-live="polite">{state === 'ready' ? hint.text || 'El aranıyor…' : ''}</p>
               {msg && <p className="rcam-e">{msg}</p>}
               <button type="button" className="btn solid" onClick={take} disabled={state !== 'ready' || !seen}>Ölç</button>
             </>
