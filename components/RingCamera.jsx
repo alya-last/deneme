@@ -18,37 +18,43 @@ function frameRect(w, h) {
   return { x: (w - cw) / 2, y: h - ch - h * 0.06, w: cw, h: ch };
 }
 
+function ycc(c) {
+  const y = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+  return [y, (c[2] - y) * 0.564, (c[0] - y) * 0.713];
+}
+
+// Parmağın orta kısmında, eksene dik doğrultuda iki yana tarar. Renk tonu (parlaklıktan bağımsız)
+// değişince ya da parmaklar arası gölge (parlaklık düşüşü) görülünce kenar sayılır.
 function measure(data, w, h, a, b, pxPerMm) {
   const px = (x, y) => { const i = (Math.round(y) * w + Math.round(x)) * 4; return [data[i], data[i + 1], data[i + 2]]; };
   const ax = (b.x - a.x) * w, ay = (b.y - a.y) * h; const len = Math.hypot(ax, ay);
   if (len < 20) return null;
   const ux = ax / len, uy = ay / len, nx = -uy, ny = ux;
-  const widths = [];
+  const widths = []; const segs = [];
   for (const t of [0.3, 0.4, 0.5, 0.6, 0.7]) {
     const cx = a.x * w + ax * t, cy = a.y * h + ay * t;
-    // Parmağın ortasındaki küçük bölgeden deri rengi örneği
-    let r = 0, g = 0, bl = 0, n = 0;
-    for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) { const c = px(cx + dx, cy + dy); r += c[0]; g += c[1]; bl += c[2]; n++; }
-    const ref = [r / n, g / n, bl / n];
+    let sy = 0, sb = 0, sr = 0, n = 0;
+    for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) { const c = ycc(px(cx + dx, cy + dy)); sy += c[0]; sb += c[1]; sr += c[2]; n++; }
+    const ref = [sy / n, sb / n, sr / n];
     const edge = (dir) => {
       let miss = 0;
-      for (let s = 2; s < len * 0.9; s += 0.5) {
+      for (let s = 3; s < len * 0.8; s += 0.5) {
         const x = cx + nx * s * dir, y = cy + ny * s * dir;
         if (x < 1 || y < 1 || x > w - 2 || y > h - 2) return null;
-        const c = px(x, y);
-        const d = Math.hypot(c[0] - ref[0], c[1] - ref[1], c[2] - ref[2]);
-        if (d > 42) { miss++; if (miss >= 4) return s - 2; } else miss = 0;
+        const c = ycc(px(x, y));
+        const tone = Math.hypot(c[1] - ref[1], c[2] - ref[2]);
+        if (tone > 16 || c[0] < ref[0] * 0.6 || c[0] > ref[0] * 1.55) { miss++; if (miss >= 3) return s - 1.5; } else miss = 0;
       }
       return null;
     };
     const e1 = edge(1), e2 = edge(-1);
-    if (e1 && e2) widths.push(e1 + e2);
+    if (e1 && e2) { widths.push(e1 + e2); segs.push([cx + nx * e1, cy + ny * e1, cx - nx * e2, cy - ny * e2]); }
   }
-  if (widths.length < 3) return null;
-  widths.sort((p, q) => p - q);
-  const wpx = widths[Math.floor(widths.length / 2)];
+  if (!widths.length) return null;
+  const sorted = [...widths].sort((p, q) => p - q);
+  const wpx = sorted[Math.floor(sorted.length / 2)];
   const wmm = wpx / pxPerMm;
-  return { wmm, circ: wmm * CIRC_K };
+  return { wmm, circ: wmm * CIRC_K, segs };
 }
 
 export default function RingCamera({ onResult, onClose }) {
@@ -64,6 +70,8 @@ export default function RingCamera({ onResult, onClose }) {
   const [finger, setFinger] = useState('Yüzük parmağı');
   const [seen, setSeen] = useState(false);
   const [kind, setKind] = useState('');
+  const [res, setRes] = useState(null);
+  const loopRef = useRef(null);
   const copy = async () => { try { await navigator.clipboard.writeText(location.href); setMsg('Bağlantı kopyalandı. Safari ya da Chrome\'u açıp adres çubuğuna yapıştırın.'); } catch (_) { setMsg('Kopyalanamadı. Adres çubuğundaki bağlantıyı elle kopyalayın.'); } };
 
   const start = async () => {
@@ -92,7 +100,7 @@ export default function RingCamera({ onResult, onClose }) {
           if (live.current) { g.fillStyle = '#d7b46a'; for (const p of live.current) { g.beginPath(); g.arc(p.x * c.width, p.y * c.height, c.width / 160, 0, 7); g.fill(); } }
           raf.current = requestAnimationFrame(loop);
         };
-        loop();
+        loopRef.current = loop; loop();
       } catch (e) {
         setState('error'); setKind('');
         const ua = navigator.userAgent || '';
@@ -124,10 +132,16 @@ export default function RingCamera({ onResult, onClose }) {
     const img = g.getImageData(0, 0, c.width, c.height);
     const r = frameRect(c.width, c.height);
     const [i, j] = FINGERS[finger];
+    cancelAnimationFrame(raf.current);
     const m = measure(img.data, c.width, c.height, pts[i], pts[j], r.w / CARD_MM);
-    if (!m || m.circ < 40 || m.circ > 75) { setMsg('Ölçülemedi. Parmakları aralayın, düz bir zeminde ve iyi ışıkta tekrar deneyin; kart çerçeveye tam otursun.'); return; }
-    onResult(Math.round(m.circ * 2) / 2);
+    if (m) {
+      g.strokeStyle = '#d7b46a'; g.lineWidth = Math.max(3, c.width / 300); g.setLineDash([]);
+      for (const s of m.segs) { g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(s[2], s[3]); g.stroke(); }
+    }
+    setMsg('');
+    setRes(m || { none: true });
   };
+  const retake = () => { setRes(null); setMsg(''); loopRef.current?.(); };
 
   return (
     <div className="rcam">
@@ -149,9 +163,26 @@ export default function RingCamera({ onResult, onClose }) {
             <span>Ölçülecek parmak</span>
             <select value={finger} onChange={(e) => setFinger(e.target.value)}>{Object.keys(FINGERS).map((f) => <option key={f}>{f}</option>)}</select>
           </label>
-          <p className="rcam-s">{state === 'ready' ? (seen ? 'El bulundu.' : 'El aranıyor…') : ''}</p>
-          {msg && <p className="rcam-e">{msg}</p>}
-          <button type="button" className="btn solid" onClick={take} disabled={state !== 'ready' || !seen}>Ölç</button>
+          {res ? (
+            <>
+              {res.none ? (
+                <p className="rcam-e">Parmak kenarları bulunamadı. Parmakları aralayın, düz ve açık renkli olmayan bir zeminde, iyi ışıkta tekrar çekin.</p>
+              ) : (
+                <p className="rcam-s">Ölçülen genişlik {res.wmm.toFixed(1).replace('.', ',')} mm · tahmini çevre {Math.round(res.circ)} mm. Altın çizgiler parmağınızın iki kenarında mı?</p>
+              )}
+              {!res.none && res.circ >= 40 && res.circ <= 75 && (
+                <button type="button" className="btn solid" onClick={() => onResult(Math.round(res.circ * 2) / 2)}>Evet, bu ölçüyü kullan</button>
+              )}
+              {!res.none && !(res.circ >= 40 && res.circ <= 75) && <p className="rcam-e">Sonuç beklenen aralığın dışında kaldı. Kart çerçeveye tam otursa ve parmak kartla aynı yükseklikte olsa tekrar çekin.</p>}
+              <button type="button" className="btn" onClick={retake}>Yeniden çek</button>
+            </>
+          ) : (
+            <>
+              <p className="rcam-s">{state === 'ready' ? (seen ? 'El bulundu.' : 'El aranıyor…') : ''}</p>
+              {msg && <p className="rcam-e">{msg}</p>}
+              <button type="button" className="btn solid" onClick={take} disabled={state !== 'ready' || !seen}>Ölç</button>
+            </>
+          )}
         </>
       )}
       <button type="button" className="btn" onClick={onClose}>Elle gireceğim</button>
