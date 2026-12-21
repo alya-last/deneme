@@ -57,22 +57,26 @@ export default function RingCamera({ onResult, onClose }) {
   const lm = useRef(null);
   const raf = useRef(0);
   const live = useRef(null);
-  const [state, setState] = useState('load'); // load | ready | error
+  const [state, setState] = useState('idle'); // idle | load | ready | error
+  const stream = useRef(null);
+  const alive = useRef(true);
   const [msg, setMsg] = useState('');
   const [finger, setFinger] = useState('Yüzük parmağı');
   const [seen, setSeen] = useState(false);
 
-  useEffect(() => {
-    let stop = false; let stream;
-    (async () => {
+  const start = async () => {
+    setMsg(''); setState('load');
+    cancelAnimationFrame(raf.current); stream.current?.getTracks().forEach((x) => x.stop());
+    {
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('cam');
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-        const v = video.current; v.srcObject = stream; v.setAttribute('playsinline', ''); v.muted = true; await v.play();
+        stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+        await new Promise((r) => requestAnimationFrame(r));
+        const v = video.current; v.srcObject = stream.current; v.setAttribute('playsinline', ''); v.muted = true; await v.play();
         const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision');
         const fs = await FilesetResolver.forVisionTasks(WASM);
         lm.current = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: MODEL }, runningMode: 'VIDEO', numHands: 1 });
-        if (stop) return;
+        if (!alive.current) return;
         setState('ready');
         const loop = () => {
           const c = canvas.current; if (!c || !v.videoWidth) { raf.current = requestAnimationFrame(loop); return; }
@@ -91,8 +95,12 @@ export default function RingCamera({ onResult, onClose }) {
         setState('error');
         setMsg(e && e.name === 'NotAllowedError' ? 'Kamera izni verilmedi. Tarayıcı ayarlarından izin verip tekrar deneyin ya da parmak çevrenizi elle girin.' : 'Kamera ya da ölçüm modeli açılamadı. Parmak çevrenizi elle girerek devam edebilirsiniz.');
       }
-    })();
-    return () => { stop = true; cancelAnimationFrame(raf.current); stream?.getTracks().forEach((t) => t.stop()); lm.current?.close?.(); };
+    }
+  };
+
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; cancelAnimationFrame(raf.current); stream.current?.getTracks().forEach((x) => x.stop()); lm.current?.close?.(); };
   }, []);
 
   const take = () => {
@@ -109,8 +117,11 @@ export default function RingCamera({ onResult, onClose }) {
 
   return (
     <div className="rcam">
-      {state === 'error' ? (
-        <p className="rcam-e">{msg}</p>
+      {state === 'idle' || state === 'error' ? (
+        <>
+          {state === 'error' && <p className="rcam-e">{msg}</p>}
+          <button type="button" className="btn solid" onClick={start}>{state === 'error' ? 'Tekrar dene' : 'Kamerayı aç'}</button>
+        </>
       ) : (
         <>
           <p className="rcam-h">Elinizi düz bir zemine, yanına da bir banka kartını koyun. Telefonu yukarıdan tutup kartı çerçeveye oturtun; kart ve parmak aynı yükseklikte olmalı.</p>
