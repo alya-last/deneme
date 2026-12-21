@@ -41,6 +41,30 @@ function cardWidth(g, r, W) {
   return ws[Math.floor(ws.length / 2)];
 }
 
+// Kamera görüntüsünün üstüne: kartın yeri ve (el görünmüyorsa) elin yeri çizgili gösterilir.
+function drawGuide(g, r, W, H, hasHand) {
+  const u = r.w; // kart genişliği = ölçü birimi
+  g.save();
+  g.setLineDash([12, 9]); g.lineWidth = Math.max(3, W / 240);
+  g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(r.x, r.y, r.w, r.h);
+  g.font = '600 ' + Math.round(u * 0.11) + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff';
+  g.fillText('KART BURAYA', r.x + r.w / 2, r.y + r.h / 2 + u * 0.04);
+  if (!hasHand) {
+    const cx = W / 2, bottom = r.y - u * 0.18; // bilek hizası
+    g.strokeStyle = 'rgba(255,255,255,.85)';
+    const rr = (x, y, w, h, rad) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, rad); else g.rect(x, y, w, h); g.stroke(); };
+    const pw = u * 0.94, ph = u * 0.95;
+    rr(cx - pw / 2, bottom - ph, pw, ph, u * 0.12); // avuç
+    const fw = pw / 4 - u * 0.03, hs = [0.78, 0.9, 0.84, 0.66];
+    hs.forEach((k, n) => rr(cx - pw / 2 + n * (pw / 4) + u * 0.015, bottom - ph - u * k, fw, u * k, fw / 2)); // parmaklar
+    g.save(); g.translate(cx - pw / 2, bottom - ph * 0.35); g.rotate(-0.7); rr(-fw * 0.9, -u * 0.55, fw * 1.1, u * 0.6, fw / 2); g.restore(); // baş parmak
+    g.fillStyle = '#fff'; g.font = '600 ' + Math.round(u * 0.1) + 'px system-ui, sans-serif';
+    g.fillText('ELİNİZ BURAYA', cx, bottom - ph - u * 1.1);
+    g.font = Math.round(u * 0.08) + 'px system-ui, sans-serif'; g.fillText('parmaklar yukarı, aralık', cx, bottom - ph - u * 1.1 + u * 0.12);
+  }
+  g.restore();
+}
+
 // Canlı yönlendirme: elin konumu, mesafe, parmak aralığı, ışık ve sabitlik.
 // Döner: { ok, text }. Kart çerçeveye oturuyorsa avuç genişliği makul çıkar; çıkmıyorsa mesafe yanlıştır.
 function guide(pts, idx, c, g, r, prev) {
@@ -166,7 +190,8 @@ export default function RingCamera({ onResult, onClose }) {
           lastRef.current = live.current ? { x: live.current[9].x, y: live.current[9].y } : null;
           if (gd.text !== hintRef.current.text || gd.ok !== hintRef.current.ok) { hintRef.current = gd; setHint(gd); }
           okRef.current = gd.ok ? okRef.current + 1 : 0;
-          g.lineWidth = Math.max(3, c.width / 250); g.strokeStyle = gd.ok ? '#6fcf8e' : '#fff'; g.setLineDash([14, 10]); g.strokeRect(r.x, r.y, r.w, r.h);
+          drawGuide(g, r, c.width, c.height, !!live.current);
+          g.lineWidth = Math.max(4, c.width / 220); g.strokeStyle = gd.ok ? '#6fcf8e' : '#fff'; g.setLineDash([14, 10]); g.strokeRect(r.x, r.y, r.w, r.h);
           if (gd.ok) {
             const m = measure(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, live.current[FINGERS[fingerRef.current][0]], live.current[FINGERS[fingerRef.current][1]], (gd.cardPx || r.w) / CARD_MM);
             if (m) { bufRef.current.push(m); lastM.current = m; }
@@ -236,6 +261,30 @@ export default function RingCamera({ onResult, onClose }) {
         <>
           {state === 'error' && <p className="rcam-e">{msg}</p>}
           {kind === 'inapp' && <button type="button" className="btn solid" onClick={copy}>Bağlantıyı kopyala</button>}
+          {state === 'idle' && (
+            <div className="rcam-how">
+              <svg viewBox="0 0 300 200" role="img" aria-label="Yerleşim: el üstte, kart altta">
+                <rect width="300" height="200" fill="#2b2728" />
+                <g fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="6 5" opacity=".9">
+                  <rect x="105" y="78" width="90" height="62" rx="12" />
+                  <rect x="107" y="30" width="20" height="46" rx="10" />
+                  <rect x="130" y="20" width="20" height="56" rx="10" />
+                  <rect x="153" y="26" width="20" height="50" rx="10" />
+                  <rect x="176" y="40" width="18" height="36" rx="9" />
+                  <rect x="82" y="86" width="22" height="40" rx="11" transform="rotate(-35 93 106)" />
+                  <rect x="112" y="152" width="76" height="40" rx="4" fill="#fff" fillOpacity=".15" />
+                </g>
+                <text x="150" y="176" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="600">KART</text>
+                <text x="228" y="96" fill="#fff" fontSize="11" fontWeight="600">EL</text>
+              </svg>
+              <ol>
+                <li>Koyu renkli, düz bir zemine (masa, koyu kumaş) oturun.</li>
+                <li>Elinizi zemine açık koyun, parmaklar yukarı baksın.</li>
+                <li>Bir banka kartını elinizin hemen altına, aynı zemine koyun.</li>
+                <li>Telefonu yukarıdan tutup kartı çerçeveye oturtun; ekran yönlendirir ve kendiliğinden ölçer.</li>
+              </ol>
+            </div>
+          )}
           <button type="button" className={'btn' + (kind === 'inapp' ? '' : ' solid')} onClick={start}>{state === 'error' ? 'Tekrar dene' : 'Kamerayı aç'}</button>
         </>
       ) : (

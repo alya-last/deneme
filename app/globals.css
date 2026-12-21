@@ -581,3 +581,5 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 
 .rcam-g{margin:0;padding:12px 14px;background:#231f20;color:#fff;font-size:14px;line-height:1.4;text-align:center;min-height:46px;display:flex;align-items:center;justify-content:center}.rcam-g.ok{background:#1f6b3c}
 .rcam-v{aspect-ratio:auto}.rcam-v canvas{width:100%;height:auto;max-height:64dvh;object-fit:contain;display:block;margin:0 auto}
+
+.rcam-how svg{display:block;width:100%;height:auto;margin-bottom:10px}.rcam-how ol{margin:0 0 6px;padding-left:20px;font-size:13px;line-height:1.55;color:var(--mut)}.rcam-how li+li{margin-top:4px}
