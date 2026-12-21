@@ -19,6 +19,28 @@ function frameRect(w, h) {
   return { x: (w - cw) / 2, y: h - ch - h * 0.05, w: cw, h: ch };
 }
 
+// Kartın gerçek genişliğini (piksel) bulur: çerçevenin sol/sağ kenarı çevresinde, üç satırda
+// parlaklık farkının en güçlü olduğu yerler kartın kenarıdır. Bulunamazsa null.
+function cardWidth(g, r, W) {
+  const L = (d, x) => (d[x * 4] * 0.299 + d[x * 4 + 1] * 0.587 + d[x * 4 + 2] * 0.114);
+  const x0 = Math.max(2, Math.floor(r.x - 0.18 * r.w)), x1 = Math.min(W - 3, Math.ceil(r.x + 1.18 * r.w));
+  const ws = [];
+  for (const f of [0.3, 0.5, 0.7]) {
+    const d = g.getImageData(x0, Math.round(r.y + r.h * f), x1 - x0, 1).data;
+    const n = x1 - x0;
+    const grad = (x) => Math.abs(L(d, Math.min(n - 1, x + 3)) - L(d, Math.max(0, x - 3)));
+    let bl = -1, bv = 0, br = -1, bw = 0;
+    const lo = Math.floor(0.18 * r.w - 0.2 * r.w), hi = Math.floor(0.18 * r.w + 0.2 * r.w);
+    for (let x = Math.max(3, lo); x < hi && x < n - 3; x++) { const v = grad(x); if (v > bv) { bv = v; bl = x; } }
+    const rc = Math.floor(1.18 * r.w - 0.18 * r.w) + Math.floor(0.18 * r.w);
+    for (let x = Math.max(3, rc - Math.floor(0.2 * r.w)); x < Math.min(n - 3, rc + Math.floor(0.2 * r.w)); x++) { const v = grad(x); if (v > bw) { bw = v; br = x; } }
+    if (bl > 0 && br > 0 && bv > 16 && bw > 16) ws.push(br - bl);
+  }
+  if (ws.length < 2) return null;
+  ws.sort((a, b) => a - b);
+  return ws[Math.floor(ws.length / 2)];
+}
+
 // Canlı yönlendirme: elin konumu, mesafe, parmak aralığı, ışık ve sabitlik.
 // Döner: { ok, text }. Kart çerçeveye oturuyorsa avuç genişliği makul çıkar; çıkmıyorsa mesafe yanlıştır.
 function guide(pts, idx, c, g, r, prev) {
@@ -39,9 +61,11 @@ function guide(pts, idx, c, g, r, prev) {
   const gap = Math.min(...[0, 1, 2].map((k) => Math.hypot((tips[k + 1].x - tips[k].x) * W, (tips[k + 1].y - tips[k].y) * H)));
   const palm = Math.hypot((pts[5].x - pts[17].x) * W, (pts[5].y - pts[17].y) * H);
   if (gap < palm * 0.14) return { ok: false, text: 'Parmaklarınızı biraz aralayın.' };
-  const mm = palm / (r.w / CARD_MM);
-  if (mm < 58) return { ok: false, text: 'Telefonu elinize yaklaştırın ↓ kart çerçeveyi doldursun.' };
-  if (mm > 98) return { ok: false, text: 'Telefonu uzaklaştırın ↑ kart çerçeveye sığsın.' };
+  const cw = cardWidth(g, r, W);
+  if (!cw) return { ok: false, text: 'Kart görünmüyor. Kartı çerçevenin içine, koyu renkli bir zemine koyun.' };
+  const ratio = cw / r.w;
+  if (ratio < 0.95) return { ok: false, text: 'Kart çerçeveden küçük. Telefonu karta yaklaştırın ↓' };
+  if (ratio > 1.05) return { ok: false, text: 'Kart çerçeveden büyük. Telefonu uzaklaştırın ↑' };
   const d = g.getImageData(Math.max(0, Math.round(pts[9].x * W) - 6), Math.max(0, Math.round(pts[9].y * H) - 6), 12, 12).data;
   let s = 0; for (let k = 0; k < d.length; k += 4) s += 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
   const lum = s / (d.length / 4);
@@ -49,7 +73,7 @@ function guide(pts, idx, c, g, r, prev) {
   if (lum > 238) return { ok: false, text: 'Işık çok parlak, yansıma var. Gölgeli bir yere geçin.' };
   const mv = prev ? Math.hypot((pts[9].x - prev.x) * W, (pts[9].y - prev.y) * H) : 99;
   if (mv > W * 0.02) return { ok: false, text: 'Sabit tutun…' };
-  return { ok: true, text: 'Harika, ölçülüyor… elinizi oynatmayın' };
+  return { ok: true, text: 'Harika, ölçülüyor… elinizi oynatmayın', cardPx: cw };
 }
 
 function ycc(c) {
@@ -144,7 +168,7 @@ export default function RingCamera({ onResult, onClose }) {
           okRef.current = gd.ok ? okRef.current + 1 : 0;
           g.lineWidth = Math.max(3, c.width / 250); g.strokeStyle = gd.ok ? '#6fcf8e' : '#fff'; g.setLineDash([14, 10]); g.strokeRect(r.x, r.y, r.w, r.h);
           if (gd.ok) {
-            const m = measure(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, live.current[FINGERS[fingerRef.current][0]], live.current[FINGERS[fingerRef.current][1]], r.w / CARD_MM);
+            const m = measure(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, live.current[FINGERS[fingerRef.current][0]], live.current[FINGERS[fingerRef.current][1]], (gd.cardPx || r.w) / CARD_MM);
             if (m) { bufRef.current.push(m); lastM.current = m; }
             if (bufRef.current.length >= 12) {
               const ws = bufRef.current.map((x) => x.wmm).sort((p, q) => p - q);
@@ -194,7 +218,8 @@ export default function RingCamera({ onResult, onClose }) {
     const r = frameRect(c.width, c.height);
     const [i, j] = FINGERS[finger];
     cancelAnimationFrame(raf.current);
-    const m = measure(img.data, c.width, c.height, pts[i], pts[j], r.w / CARD_MM);
+    const cw = cardWidth(g, r, c.width);
+    const m = measure(img.data, c.width, c.height, pts[i], pts[j], (cw || r.w) / CARD_MM);
     if (m) {
       g.strokeStyle = '#d7b46a'; g.lineWidth = Math.max(3, c.width / 300); g.setLineDash([]);
       for (const s of m.segs) { g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(s[2], s[3]); g.stroke(); }
