@@ -8,6 +8,7 @@ import MirrorGift from '@/components/MirrorGift';
 import TryOn from '@/components/TryOn';
 import { useShop } from '@/components/ShopProvider';
 import { css } from '@/lib/css';
+import { outOfStock } from '@/lib/stock';
 
 export default function ProductView() {
   const v = useShop();
@@ -191,7 +192,7 @@ export default function ProductView() {
                   </option>
                 ))}
               </select>
-              {v.std && (
+              {v.std && !outOfStock(v.cur?.code) && (
                 <>
                   <p className="ok">
                     {"Standart ölçü: teslimden sonra 14 gün içinde iade edilebilir."}
@@ -212,17 +213,26 @@ export default function ProductView() {
           {v.cur?.priced && (
             <>
               <div className="cta">
-                <button className="btn solid grow" onClick={v.addCur}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M4.500 8.500h15l-1 12.500h-13Z" />
-                    <path d="M8.500 11V7a3.500 3.500 0 0 1 7 0v4" />
-                  </svg>
-                  {"Sepete ekle · "}
-                  {v.cur?.price}
-                </button>
-                <button className="btn ghost grow" onClick={v.buyNow}>
-                  {"Hemen al"}
-                </button>
+                {outOfStock(v.cur?.code) ? (
+                  <button className="btn solid grow oos" onClick={v.addCur}>
+                    <b>SİPARİŞ VER</b>
+                    <small>(Stokta yok · 14 iş günü içinde teslimat · Özel üretim olduğu için iadesi yoktur)</small>
+                  </button>
+                ) : (
+                  <>
+                    <button className="btn solid grow" onClick={v.addCur}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M4.500 8.500h15l-1 12.500h-13Z" />
+                        <path d="M8.500 11V7a3.500 3.500 0 0 1 7 0v4" />
+                      </svg>
+                      {"Sepete ekle · "}
+                      {v.cur?.price}
+                    </button>
+                    <button className="btn ghost grow" onClick={v.buyNow}>
+                      {"Hemen al"}
+                    </button>
+                  </>
+                )}
               </div>
               <TryOn product={v.cur} />
               <MirrorGift />
@@ -459,7 +469,7 @@ export default function ProductView() {
         {v.cur?.priced && (
           <div className="buybar">
             <div><s>{v.cur?.old}</s><b>{v.cur?.price}</b></div>
-            <button onClick={v.addCur}>Sepete ekle</button>
+            <button className={outOfStock(v.cur?.code) ? 'oos' : undefined} onClick={v.addCur}>{outOfStock(v.cur?.code) ? 'Sipariş ver' : 'Sepete ekle'}</button>
           </div>
         )}
       </section>

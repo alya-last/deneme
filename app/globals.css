@@ -594,3 +594,7 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 .tmod-s{width:100%;max-width:520px}.tmod-n{margin:0;max-width:520px;font-size:11px;color:#939597;text-align:center}.tmod .rcam-e{color:#ffb4b4}
 
 .tmod-adj{display:flex;align-items:center;gap:8px;width:100%;max-width:520px;justify-content:center;font-size:12px;color:#d8d3cf}.tmod-adj span{margin:0 4px 0 10px}.tmod-adj button{width:48px;height:44px;border:1px solid #5a5456;background:none;color:#fff;font-size:20px;cursor:pointer}
+
+.pdp .cta .btn.oos,.buybar button.oos{background:#a8132a;border-color:#a8132a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px 18px;text-align:center}
+.pdp .cta .btn.oos b{font-weight:600;letter-spacing:.24em;font-size:13px}.pdp .cta .btn.oos small{font-size:10.5px;letter-spacing:.02em;text-transform:none;line-height:1.45;opacity:.92;white-space:normal}
+.pdp .cta .btn.oos:hover{background:#8f0f23;border-color:#8f0f23}
