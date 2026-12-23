@@ -6,6 +6,7 @@ import { STONES } from '@/lib/stones';
 import { byId } from '@/lib/data';
 import { imageUrl, loadCutout } from '@/lib/tryon-photo';
 import { drawRing, drawNecklace, metalFor, stoneFor } from '@/lib/tryon-draw';
+import { modelFor } from '@/lib/tryon-3d';
 
 // Kamerayla sanal deneme (beta): yüzük için el, kolye için omuz/boyun takibi (Google MediaPipe, tarayıcıda çalışır).
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm';
@@ -59,6 +60,7 @@ function TryModal({ product, kind, onClose }) {
   const info = STONES[product.id];
   const look = useRef({ metal: metalFor(product, info), stone: stoneFor(info), adj: { s: 1, o: 0 }, light: 1 });
   const frames = useRef(0);
+  const r3 = useRef(null);
 
   useEffect(() => {
     alive.current = true;
@@ -66,7 +68,7 @@ function TryModal({ product, kind, onClose }) {
     const key = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', key);
     return () => {
-      alive.current = false; cancelAnimationFrame(raf.current); stream.current?.getTracks().forEach((x) => x.stop()); lm.current?.close?.();
+      alive.current = false; cancelAnimationFrame(raf.current); stream.current?.getTracks().forEach((x) => x.stop()); lm.current?.close?.(); r3.current?.dispose?.();
       document.body.style.overflow = prev; window.removeEventListener('keydown', key);
     };
   }, [onClose]);
@@ -93,6 +95,10 @@ function TryModal({ product, kind, onClose }) {
         ? await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: HAND }, runningMode: 'VIDEO', numHands: 1 })
         : await PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: POSE }, runningMode: 'VIDEO', numPoses: 1 });
       try { const u = imageUrl(byId(product.id)); look.current.cut = u ? await loadCutout(u, kind === 'ring' ? 'ring' : 'pendant') : null; } catch (_) { look.current.cut = null; }
+      // 3D model varsa (şimdilik Black Orchid yüzük) onu kullan; yüklenemezse fotoğraf kesitine döner.
+      r3.current = null;
+      const cfg = kind === 'ring' ? modelFor(product.code) : null;
+      if (cfg) { try { const { createRing3D } = await import('@/lib/tryon-3d'); r3.current = await createRing3D(cfg); } catch (_) { r3.current = null; } }
       if (!alive.current) return;
       setState('ready');
       const loop = () => {
@@ -118,9 +124,19 @@ function TryModal({ product, kind, onClose }) {
               look.current.light = Math.max(0.55, Math.min(1.12, s / (d.length / 4) / 150));
             }
           }
-          if (kind === 'ring') drawRing(g, S, c.width, c.height, look.current); else drawNecklace(g, S, c.width, c.height, look.current);
+          if (kind === 'ring' && r3.current) {
+            // landmark'lar normalize; ayna görüntüsü için x ters çevrilir. 3D tuval aynalanmadan basılır.
+            const P = (q) => ({ x: (1 - q.x) * c.width, y: q.y * c.height });
+            const m5 = P(S[5]), m17 = P(S[17]), a0 = P(S[13]), a1 = P(S[14]);
+            const seg = Math.hypot(a1.x - a0.x, a1.y - a0.y) || 1;
+            const fw = (Math.hypot(m5.x - m17.x, m5.y - m17.y) / 4.1 + seg * 0.42) / 2;
+            const adj = look.current.adj; const tt = Math.max(0.1, Math.min(0.85, 0.4 + adj.o * 0.08));
+            r3.pos = { a: { x: a0.x + (a1.x - a0.x) * tt, y: a0.y + (a1.y - a0.y) * tt }, dir: { x: (a1.x - a0.x) / seg, y: (a1.y - a0.y) / seg }, fw, adj: adj.s, light: look.current.light };
+          } else if (kind === 'ring') drawRing(g, S, c.width, c.height, look.current); else drawNecklace(g, S, c.width, c.height, look.current);
         }
         g.restore();
+        if (r3.current && r3.pos && !h) { const p = r3.pos; g.drawImage(r3.current.draw(c.width, c.height, p.a, p.dir, p.fw, p.adj, p.light), 0, 0); }
+        if (h) r3.pos = null;
         if (h !== hintRef.current) { hintRef.current = h; setHint(h); }
         raf.current = requestAnimationFrame(loop);
       };
