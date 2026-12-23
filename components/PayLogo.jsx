@@ -19,5 +19,5 @@ export default function PayLogo({ name }) {
     if (img && img.complete && !img.naturalWidth) setFailed(true);
   }, []);
   if (!LOGOS[name] || failed) return <span lang={name.includes('Havale') ? undefined : 'en'}>{name}</span>;
-  return <img ref={ref} src={FILE + LOGOS[name]} alt={name} referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
+  return <img loading="lazy" decoding="async" ref={ref} src={FILE + LOGOS[name]} alt={name} referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
 }

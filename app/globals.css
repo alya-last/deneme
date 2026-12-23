@@ -602,3 +602,26 @@ footer{background:var(--navy)}.fsv>*{padding:30px 24px}.fsv>*:hover{background:#
 .quick.oos{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#a8132a;border-color:#a8132a;color:#fff;min-height:46px;padding:7px 8px}
 .quick.oos small{font-size:9px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;font-weight:400}.quick.oos b{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:600}
 .quick.oos:hover{background:#8f0f23;color:#fff}
+
+.film{display:grid;grid-template-columns:2.2fr 1fr;gap:2px;background:#0e0c0b}
+.film-main{position:relative;min-height:clamp(260px,42vw,520px);overflow:hidden}.film-main video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film-ov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;padding:clamp(18px,4vw,56px);color:#fff;background:linear-gradient(0deg,rgba(10,8,7,.72),rgba(10,8,7,0) 62%)}
+.film-ov small{font-size:11px;letter-spacing:.28em;text-transform:uppercase;opacity:.85}.film-ov h2{font-family:var(--serif,inherit);font-weight:400;font-size:clamp(22px,3.2vw,40px);line-height:1.15;max-width:18ch}
+.film-snd{position:absolute;top:14px;right:14px;min-height:40px;padding:0 16px;border:1px solid rgba(255,255,255,.6);background:rgba(10,8,7,.35);color:#fff;font-size:11px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.film-side{position:relative;overflow:hidden;border:0;padding:0;cursor:pointer;background:#000;min-height:220px}.film-side img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82;transition:.5s}.film-side:hover img{opacity:1;transform:scale(1.03)}
+.film-play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:58px;height:58px;border:1px solid #fff;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:16px;padding-left:3px;background:rgba(10,8,7,.3)}
+.film-cap{position:absolute;left:0;right:0;bottom:0;padding:18px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:4px;background:linear-gradient(0deg,rgba(10,8,7,.75),transparent)}.film-cap small{font-size:10px;letter-spacing:.26em;text-transform:uppercase;opacity:.8}.film-cap b{font-weight:400;font-size:16px}
+@media(max-width:760px){.film{grid-template-columns:1fr}.film-main{min-height:72vw}.film-side{min-height:56vw}}
+
+/* —— Son rötuş: okunabilirlik, dokunma alanı, ince hareket —— */
+small{font-size:max(10px,.83em)}
+.vitrin-line{font-size:10px}
+.cname{padding:9px 0;margin:-9px 0}
+.crumb a,.crumb button{display:inline-block;padding:11px 4px;margin:-11px 0}
+.fl a,.fl button{padding:7px 0}.fl{gap:2px}
+.fend a,.fend button{padding:8px 2px}
+.link,.sp-link{padding-block:7px}
+.card img,.cimg img{transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+@media(hover:hover){.card:hover img{transform:scale(1.035)}}
+main>*{animation:pagein .5s ease both}@keyframes pagein{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){main>*,.card{animation:none}.card img{transition:none}}

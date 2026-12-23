@@ -41,7 +41,7 @@ export default function ListView() {
           <span>10–31 Aralık 2026</span>
           <Countdown />
         </div>
-        <img src="/img/hands_top.jpg" alt="Roberto Bravo yüzük ve bileklikler" />
+        <img loading="lazy" decoding="async" src="/img/hands_top.jpg" alt="Roberto Bravo yüzük ve bileklikler" />
       </div>
       <div className="vitrin">
         <div className="vitrin-head">
@@ -53,7 +53,7 @@ export default function ListView() {
           {(v.filters || []).map((f, i) => (
             <button key={f.t} className="arch" onClick={f.pick} aria-pressed={f.on} style={{ '--i': i }}>
               <span className="arch-frame">
-                <img src={f.img} alt="" />
+                <img loading="lazy" decoding="async" src={f.img} alt="" />
               </span>
               <span className="arch-name">
                 {f.t}
@@ -122,10 +122,10 @@ export default function ListView() {
             <Fragment key={pIndex}>
               <div className="card">
                 <button className="ph" onClick={p?.open} aria-label={p?.name}>
-                  <img src={p?.img} alt={p?.name} style={css(p?.fit)} />
+                  <img loading="lazy" decoding="async" src={p?.img} alt={p?.name} style={css(p?.fit)} />
                   {p?.hasAlt && (
                     <>
-                      <img className="alt" src={p?.alt} alt="" referrerPolicy="no-referrer" />
+                      <img loading="lazy" decoding="async" className="alt" src={p?.alt} alt="" referrerPolicy="no-referrer" />
                     </>
                   )}
                 </button>

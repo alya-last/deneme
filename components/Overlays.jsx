@@ -74,7 +74,7 @@ export default function Overlays() {
                     {(v.lines || []).map((l, lIndex) => (
                       <Fragment key={lIndex}>
                         <div className="line">
-                          <img src={l?.img} alt={l?.name} />
+                          <img loading="lazy" decoding="async" src={l?.img} alt={l?.name} />
                           <div className="lt">
                             <span className="nm">
                               {l?.name}
@@ -119,7 +119,7 @@ export default function Overlays() {
                           <div className="rc">
                             <button onClick={p?.open}>
                               <span>
-                                <img src={p?.img} alt="" style={css(p?.fit)} />
+                                <img loading="lazy" decoding="async" src={p?.img} alt="" style={css(p?.fit)} />
                               </span>
                               <b>
                                 {p?.name}
@@ -204,7 +204,7 @@ export default function Overlays() {
                 {(v.wished || []).map((p, pIndex) => (
                   <Fragment key={pIndex}>
                     <div className="line">
-                      <img src={p?.img} alt="" style={css(p?.fit)} />
+                      <img loading="lazy" decoding="async" src={p?.img} alt="" style={css(p?.fit)} />
                       <div className="lt">
                         <button className="nm" onClick={p?.open}>
                           {p?.name}
@@ -261,10 +261,10 @@ export default function Overlays() {
                 <Fragment key={pIndex}>
                   <div className="card">
                     <button className="ph" onClick={p?.open} aria-label={p?.name}>
-                      <img src={p?.img} alt={p?.name} style={css(p?.fit)} />
+                      <img loading="lazy" decoding="async" src={p?.img} alt={p?.name} style={css(p?.fit)} />
                       {p?.hasAlt && (
                         <>
-                          <img className="alt" src={p?.alt} alt="" referrerPolicy="no-referrer" />
+                          <img loading="lazy" decoding="async" className="alt" src={p?.alt} alt="" referrerPolicy="no-referrer" />
                         </>
                       )}
                     </button>
@@ -314,7 +314,7 @@ export default function Overlays() {
             <button className="scrim" onClick={v.close} aria-label="Kapat" />
             <div className="dr left mn" role="dialog" aria-label="Menü">
               <div className="drh">
-                <img src="/img/logod.png" alt="Roberto Bravo" className="ml" />
+                <img loading="lazy" decoding="async" src="/img/logod.png" alt="Roberto Bravo" className="ml" />
                 <button className="ib" onClick={v.close} aria-label="Kapat">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 5l14 14M19 5 5 19" />

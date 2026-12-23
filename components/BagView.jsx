@@ -37,10 +37,10 @@ export default function BagView() {
                 <Fragment key={pIndex}>
                   <div className="card">
                     <button className="ph" onClick={p?.open} aria-label={p?.name}>
-                      <img src={p?.img} alt={p?.name} style={css(p?.fit)} />
+                      <img loading="lazy" decoding="async" src={p?.img} alt={p?.name} style={css(p?.fit)} />
                       {p?.hasAlt && (
                         <>
-                          <img className="alt" src={p?.alt} alt="" />
+                          <img loading="lazy" decoding="async" className="alt" src={p?.alt} alt="" />
                         </>
                       )}
                     </button>
@@ -96,7 +96,7 @@ export default function BagView() {
                 {v.lines.map(l => (
                   <article className="bag-item" key={l.key}>
                     <button className="bag-photo" onClick={l.open} aria-label={l.name + ' sayfasını açın'}>
-                      <img src={l.img} alt="" />
+                      <img loading="lazy" decoding="async" src={l.img} alt="" />
                     </button>
                     <div>
                       <h3>{l.name}</h3>
@@ -177,10 +177,10 @@ export default function BagView() {
                     <Fragment key={pIndex}>
                       <div className="card">
                         <button className="ph" onClick={p?.open} aria-label={p?.name}>
-                          <img src={p?.img} alt={p?.name} style={css(p?.fit)} />
+                          <img loading="lazy" decoding="async" src={p?.img} alt={p?.name} style={css(p?.fit)} />
                           {p?.hasAlt && (
                             <>
-                              <img className="alt" src={p?.alt} alt="" />
+                              <img loading="lazy" decoding="async" className="alt" src={p?.alt} alt="" />
                             </>
                           )}
                         </button>

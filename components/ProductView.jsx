@@ -37,7 +37,7 @@ export default function ProductView() {
             {(v.thumbs || []).map((t, i) => (
               <figure key={i}>
                 <button onClick={() => { t.pick(); v.tZoom(); }} aria-label={t.label}>
-                  <img src={t.src} alt={i ? '' : v.cur?.name} style={css(v.cur?.many && i ? '' : v.main?.fit)} referrerPolicy="no-referrer" onError={e => { e.currentTarget.closest('figure').hidden = true; }} />
+                  <img loading={i ? 'lazy' : 'eager'} decoding="async" src={t.src} alt={i ? '' : v.cur?.name} style={css(v.cur?.many && i ? '' : v.main?.fit)} referrerPolicy="no-referrer" onError={e => { e.currentTarget.closest('figure').hidden = true; }} />
                 </button>
               </figure>
             ))}
@@ -65,7 +65,7 @@ export default function ProductView() {
                 {(v.thumbs || []).map((t, tIndex) => (
                   <Fragment key={tIndex}>
                     <button onClick={t?.pick} aria-pressed={t?.on} aria-label={t?.label}>
-                      <img src={t?.src} alt="" referrerPolicy="no-referrer" onError={e => { e.currentTarget.parentElement.hidden = true; }} />
+                      <img loading="lazy" decoding="async" src={t?.src} alt="" referrerPolicy="no-referrer" onError={e => { e.currentTarget.parentElement.hidden = true; }} />
                     </button>
                   </Fragment>
                 ))}
@@ -75,7 +75,7 @@ export default function ProductView() {
           {' '}
           <div className="stagep">
             <button className="zoomb" onClick={v.tZoom} aria-label="Yakınlaştır">
-              <img src={v.main?.src} alt={v.cur?.name} style={css(v.main?.fit)} referrerPolicy="no-referrer" />
+              <img decoding="async" src={v.main?.src} alt={v.cur?.name} style={css(v.main?.fit)} referrerPolicy="no-referrer" />
             </button>
             {v.cur?.priced && (
               <>
@@ -494,7 +494,7 @@ export default function ProductView() {
                 <Fragment key={sIndex}>
                   <button onClick={s?.tog} aria-pressed={s?.on}>
                     <span>
-                      <img src={s?.img} alt="" />
+                      <img loading="lazy" decoding="async" src={s?.img} alt="" />
                     </span>
                     <b>
                       {s?.name}
@@ -535,10 +535,10 @@ export default function ProductView() {
             <Fragment key={pIndex}>
               <div className="card">
                 <button className="ph" onClick={p?.open} aria-label={p?.name}>
-                  <img src={p?.img} alt={p?.name} style={css(p?.fit)} />
+                  <img loading="lazy" decoding="async" src={p?.img} alt={p?.name} style={css(p?.fit)} />
                   {p?.hasAlt && (
                     <>
-                      <img className="alt" src={p?.alt} alt="" />
+                      <img loading="lazy" decoding="async" className="alt" src={p?.alt} alt="" />
                     </>
                   )}
                 </button>
@@ -591,10 +591,10 @@ export default function ProductView() {
                 <Fragment key={pIndex}>
                   <div className="card">
                     <button className="ph" onClick={p?.open} aria-label={p?.name}>
-                      <img src={p?.img} alt={p?.name} style={css(p?.fit)} />
+                      <img loading="lazy" decoding="async" src={p?.img} alt={p?.name} style={css(p?.fit)} />
                       {p?.hasAlt && (
                         <>
-                          <img className="alt" src={p?.alt} alt="" />
+                          <img loading="lazy" decoding="async" className="alt" src={p?.alt} alt="" />
                         </>
                       )}
                     </button>
@@ -641,7 +641,7 @@ export default function ProductView() {
       {v.stickOn && (
         <>
           <div className="stick">
-            <img src={v.cur?.img} alt="" />
+            <img loading="lazy" decoding="async" src={v.cur?.img} alt="" />
             <div>
               <b>
                 {v.cur?.name}
@@ -659,7 +659,7 @@ export default function ProductView() {
       {v.zoom && (
         <>
           <button className="lb" onClick={v.tZoom} aria-label="Kapat">
-            <img src={v.main?.src} alt={v.cur?.name} />
+            <img loading="lazy" decoding="async" src={v.main?.src} alt={v.cur?.name} />
             <span>
               {"Kapatmak için dokunun"}
             </span>

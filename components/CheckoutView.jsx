@@ -304,7 +304,7 @@ export default function CheckoutView() {
           <h3>Seçkiniz</h3>
           {v.lines.map((l, i) => (
             <div className="od-item" key={i}>
-              <img src={l.img} alt="" />
+              <img loading="lazy" decoding="async" src={l.img} alt="" />
               <span>
                 {l.name}
                 <small>{l.sub}</small>

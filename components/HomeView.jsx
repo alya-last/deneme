@@ -54,25 +54,25 @@ export default function HomeView() {
           </button>
           <button className="tile" onClick={v.goEar}>
             <span>
-              <img src="/img/p2.jpg" alt="Küpe" />
+              <img loading="lazy" decoding="async" src="/img/p2.jpg" alt="Küpe" />
             </span>
             {"Küpe"}
           </button>
           <button className="tile" onClick={v.goNeck}>
             <span>
-              <img src="/img/p3.jpg" alt="Kolye" />
+              <img loading="lazy" decoding="async" src="/img/p3.jpg" alt="Kolye" />
             </span>
             {"Kolye"}
           </button>
           <button className="tile" onClick={v.goWrist}>
             <span>
-              <img src="/img/brace.jpg" alt="Bileklik" />
+              <img loading="lazy" decoding="async" src="/img/brace.jpg" alt="Bileklik" />
             </span>
             {"Bileklik"}
           </button>
           <button className="tile" onClick={v.goWatch}>
             <span>
-              <img src="/img/watch.jpg" alt="Saat" />
+              <img loading="lazy" decoding="async" src="/img/watch.jpg" alt="Saat" />
             </span>
             {"Saat"}
           </button>
@@ -96,10 +96,10 @@ export default function HomeView() {
             <Fragment key={pIndex}>
               <div className="card">
                 <button className="ph" onClick={p?.open} aria-label={p?.name}>
-                  <img src={p?.img} alt={p?.name} style={css(p?.fit)} />
+                  <img loading="lazy" decoding="async" src={p?.img} alt={p?.name} style={css(p?.fit)} />
                   {p?.hasAlt && (
                     <>
-                      <img className="alt" src={p?.alt} alt="" />
+                      <img loading="lazy" decoding="async" className="alt" src={p?.alt} alt="" />
                     </>
                   )}
                 </button>
@@ -142,7 +142,7 @@ export default function HomeView() {
         </div>
       </section>
       <section className="media">
-        <img src="/img/hands_top.jpg" alt="Roberto Bravo yüzük ve bileklikler" />
+        <img loading="lazy" decoding="async" src="/img/hands_top.jpg" alt="Roberto Bravo yüzük ve bileklikler" />
         <div>
           <h2>
             {"Siparişinize özel üretim"}
@@ -157,8 +157,8 @@ export default function HomeView() {
       </section>
       <Services />
       <button className="hero wide" onClick={v.goAll} aria-label="El yapımı eşsiz mücevherler">
-        <img className="d" src="/img/brand_d.jpg" alt="El yapımı eşsiz mücevherler" />
-        <img className="m" src="/img/brand_m.jpg" alt="El yapımı eşsiz mücevherler" />
+        <img loading="lazy" decoding="async" className="d" src="/img/brand_d.jpg" alt="El yapımı eşsiz mücevherler" />
+        <img loading="lazy" decoding="async" className="m" src="/img/brand_m.jpg" alt="El yapımı eşsiz mücevherler" />
       </button>
       <section className="story">
         <h2>

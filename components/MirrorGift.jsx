@@ -12,7 +12,7 @@ export default function MirrorGift() {
     <>
       <button type="button" className="gift" onClick={() => setOpen(true)} aria-haspopup="dialog">
         <span className="gift-img">
-          <img src="/img/ayna.jpg" alt="Led makyaj aynası" width="100" height="100" />
+          <img loading="lazy" decoding="async" src="/img/ayna.jpg" alt="Led makyaj aynası" width="100" height="100" />
           <i aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.500v13l11-6.500Z" /></svg></i>
         </span>
         <span>

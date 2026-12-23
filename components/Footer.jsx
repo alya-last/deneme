@@ -263,8 +263,8 @@ export default function Footer() {
         </div>
         {' '}
         <div className="fbrand">
-          <img className="fm" src="/img/monow.png" alt="" />
-          <img className="fw" src="/img/logod.png" alt="Roberto Bravo" />
+          <img loading="lazy" decoding="async" className="fm" src="/img/monow.png" alt="" />
+          <img loading="lazy" decoding="async" className="fw" src="/img/logod.png" alt="Roberto Bravo" />
         </div>
         {' '}
         <div className="fpay">

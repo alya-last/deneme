@@ -11,5 +11,5 @@ export default function StoneArt({ photo, name }) {
     if (img && img.complete && !img.naturalWidth) setFailed(true);
   }, []);
   if (!photo || failed) return <i aria-hidden="true" />;
-  return <img ref={ref} className="stone-photo" src={photo.src} alt={name + ' (temsili fotoğraf)'} referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
+  return <img loading="lazy" decoding="async" ref={ref} className="stone-photo" src={photo.src} alt={name + ' (temsili fotoğraf)'} referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
 }
