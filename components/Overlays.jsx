@@ -300,9 +300,7 @@ export default function Overlays() {
                         {p?.price}
                       </b>
                     </span>
-                    <button className="quick" onClick={p?.add}>
-                      {p?.quickLabel}
-                    </button>
+                    <button className={'quick' + (p?.oos ? ' oos' : '')} onClick={p?.add}>{p?.oos ? (<><small>Stokta yok</small><b>Sipariş ver</b></>) : p?.quickLabel}</button>
                   </div>
                 </Fragment>
               ))}
